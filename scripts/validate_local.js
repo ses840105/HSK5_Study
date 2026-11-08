@@ -98,13 +98,13 @@ dataDirs.forEach((dir) => {
       } else if (parsed && typeof parsed === 'object') {
         // Object schema for level packs (vocab/levels/hsk*.json), custom_questions.json, or QUESTION_TEMPLATE.json
         let subCount = 0;
-        ['vocab', 'grammar', 'listening', 'chengyu', 'idioms', 'cloze', 'reading', 'dictation'].forEach((k) => {
+        ['vocab', 'grammar', 'listening', 'chengyu', 'idioms', 'cloze', 'reading', 'dictation', 'ox'].forEach((k) => {
           if (Array.isArray(parsed[k])) subCount += parsed[k].length;
         });
         if (parsed.hskLevels && typeof parsed.hskLevels === 'object') {
           Object.values(parsed.hskLevels).forEach((lvObj) => {
             if (lvObj && typeof lvObj === 'object') {
-              ['vocab', 'grammar', 'listening', 'chengyu', 'cloze'].forEach((k) => {
+              ['vocab', 'grammar', 'listening', 'chengyu', 'cloze', 'ox'].forEach((k) => {
                 if (Array.isArray(lvObj[k])) subCount += lvObj[k].length;
               });
             }
@@ -987,6 +987,83 @@ async function runVMHarness() {
         }
       } else {
         logFail('Missing .ui-lang-tab[data-ui-lang="ja"]');
+      }
+
+      // -----------------------------------------------------------------------
+      // Test 11: OX Quiz Mode (15 Questions Across 단어·문법·속담 & O/X UI)
+      // -----------------------------------------------------------------------
+      console.log(colors.bold('\n11. OX Quiz Mode Verification (15 Questions: 단어·문법·속담, O/X Buttons & SRS)'));
+      const koUiTab = uiLangTabs.find((b) => b.getAttribute('data-ui-lang') === 'ko');
+      if (koUiTab) koUiTab.click();
+      const langHskBtn = env.elementsById.get('lang-hsk-btn');
+      if (langHskBtn) langHskBtn.click();
+      await new Promise((r) => setTimeout(r, 30));
+
+      const appData = env.windowMock.APP_DATA || {};
+      [
+        { label: 'HSK5', list: appData.hsk && appData.hsk.ox },
+        { label: 'IELTS', list: appData.ielts && appData.ielts.ox },
+        { label: 'JLPT', list: appData.jlpt && appData.jlpt.ox }
+      ].forEach(({ label, list }) => {
+        if (Array.isArray(list) && list.length === 15) {
+          const domains = new Set(list.map((it) => it.domain));
+          if (domains.has('단어') && domains.has('문법') && domains.has('속담')) {
+            logPass(`${label} OX dataset verified: 15 questions covering 단어, 문법, 속담`);
+          } else {
+            logFail(`${label} OX dataset missing required domains (단어/문법/속담): ${Array.from(domains).join(', ')}`);
+          }
+        } else {
+          logFail(`${label} OX dataset expected 15 questions, found ${Array.isArray(list) ? list.length : 'none'}`);
+        }
+      });
+
+      const hskModeCards = env.windowMock.document.querySelectorAll('.mode-card');
+      const oxCard = hskModeCards.find((c) => c.getAttribute('data-mode') === 'ox');
+      const countBtn15 = env.elementsById.get('count-btn-15');
+      if (oxCard) {
+        oxCard.click();
+        await new Promise((r) => setTimeout(r, 20));
+        if (countBtn15 && countBtn15.classList.contains('active')) {
+          logPass('Selecting OX Quiz mode card automatically presets 15 questions (#count-btn-15.active)');
+        } else {
+          logFail('OX Quiz mode card did not activate #count-btn-15');
+        }
+
+        // Reset mastery first so all 15 questions are fresh
+        const srsResetBtn = env.elementsById.get('srs-reset-btn');
+        if (srsResetBtn) srsResetBtn.click();
+        await new Promise((r) => setTimeout(r, 20));
+
+        startBtn.click();
+        await new Promise((r) => setTimeout(r, 30));
+
+        const progEl = env.elementsById.get('progress-text');
+        const optBtnsOx = optionsList.children;
+        if (progEl && progEl.textContent.includes('15')) {
+          logPass(`OX Quiz launched with full 15-question session (${progEl.textContent})`);
+        } else {
+          logFail(`OX Quiz did not launch 15 questions (progress: "${progEl ? progEl.textContent : 'null'}")`);
+        }
+
+        const optLabels = optBtnsOx.map((b) => {
+          const tSpan = b.querySelector('.opt-text');
+          return tSpan ? tSpan.textContent.trim() : '';
+        });
+        if (optBtnsOx.length === 2 && optLabels[0] === 'O' && optLabels[1] === 'X') {
+          logPass('OX Quiz renders unshuffled 2-column buttons [⭕ O, ❌ X]');
+          optBtnsOx[0].click();
+          await new Promise((r) => setTimeout(r, 20));
+          const expBox = env.elementsById.get('explanation-box');
+          if (expBox && !expBox.classList.contains('hidden')) {
+            logPass('OX Quiz answer submission & explanation reveal verified');
+          } else {
+            logFail('OX Quiz explanation box did not appear after selecting O');
+          }
+        } else {
+          logFail(`OX Quiz option buttons invalid: expected ["O", "X"], got ${JSON.stringify(optLabels)}`);
+        }
+      } else {
+        logFail('Missing .mode-card[data-mode="ox"] in rendered mode grid');
       }
     } else {
       logFail('Missing #lang-jlpt-btn element');

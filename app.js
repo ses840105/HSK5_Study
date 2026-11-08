@@ -8,9 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let hskLevelsData = (typeof window !== "undefined" && (window.APP_DATA?.hskLevels || window.HSK_LEVELS_DATA)) || null;
   let jlptLevelsData = (typeof window !== "undefined" && (window.APP_DATA?.jlptLevels || window.JLPT_LEVELS_DATA)) || null;
 
-  let hskData = { vocab: [], colloc: [], chengyu: [], cloze: [], grammar: [], listening: [], dictation: [], reading: [] };
-  let ieltsData = { vocab: [], listening: [], idioms: [], cloze: [], grammar: [], dictation: [], reading: [] };
-  let jlptData = { vocab: [], listening: [], idioms: [], chengyu: [], cloze: [], grammar: [], dictation: [], reading: [] };
+  let hskData = { vocab: [], colloc: [], chengyu: [], cloze: [], grammar: [], listening: [], dictation: [], reading: [], ox: [] };
+  let ieltsData = { vocab: [], listening: [], idioms: [], cloze: [], grammar: [], dictation: [], reading: [], ox: [] };
+  let jlptData = { vocab: [], listening: [], idioms: [], chengyu: [], cloze: [], grammar: [], dictation: [], reading: [], ox: [] };
 
   // 앱 상태
   let currentMode = "vocab";
@@ -418,7 +418,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "독해 1부분 실전 빈칸", desc: "3초 컷! 고정 짝꿍 호응(搭配) 훈련" },
           reading: { name: "독해 2·3부분 장문 독해", desc: "하(5~10줄)·중(10~20줄)·상(20~30줄) 기출 지문 읽고 보기 맞추기" },
           dictation: { name: "말하기 딕테이션 (口语)", desc: "원어민 문장 듣고 똑같이 말하기 & 틀린 글자 정밀 비교" },
-          mixed: { name: "종합 실전 모의고사", desc: "듣기, 어휘, 성어, 빈칸, 문법, 말하기 통합 출제" }
+          ox: { name: "OX 스피드 퀴즈", desc: "단어 · 문법 · 속담 핵심 함정 15문제 O / X 판별" },
+          mixed: { name: "종합 실전 모의고사", desc: "듣기, 어휘, 성어, 빈칸, 문법, 말하기, OX 통합 출제" }
         }
       },
       ielts: {
@@ -438,7 +439,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "리딩 Collocation 빈칸", desc: "Band 점수대별 빈출 고정 어휘 배합(연어) 완성" },
           reading: { name: "리딩 장문 독해 (Reading)", desc: "하(5~10줄)·중(10~20줄)·상(20~30줄) 기출 지문 및 패러프레이징 추론" },
           dictation: { name: "스피킹 딕테이션 (Speaking)", desc: "Band 5.0 / 5.5~6.5 / 6.5~8.0 문장 듣고 따라 말하기" },
-          mixed: { name: "종합 실전 모의고사", desc: "리스닝, 어휘, 숙어, 콜로케이션, 문법, 스피킹 통합 출제" }
+          ox: { name: "OX 스피드 퀴즈", desc: "단어 · 문법 · 영어 속담 핵심 15문제 O / X 판별" },
+          mixed: { name: "종합 실전 모의고사", desc: "리스닝, 어휘, 숙어, 콜로케이션, 문법, 스피킹, OX 통합 출제" }
         }
       },
       jlpt: {
@@ -453,7 +455,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "연어·빈칸 완성 (共起表現)", desc: "고정 짝꿍 호응(콜로케이션) 및 부사·술어 배합 훈련" },
           reading: { name: "장문 독해 (読解)", desc: "하(단문)·중(중문)·상(장문 논설문) 지문 읽고 정답 추론" },
           dictation: { name: "일본어 말하기 딕테이션", desc: "원어민 문장 듣고 똑같이 말하기 & 글자 단위 정밀 비교" },
-          mixed: { name: "JLPT 종합 실전 모의고사", desc: "청해, 어휘, 관용구, 빈칸, 문법, 독해, 말하기 통합 출제" }
+          ox: { name: "OX 스피드 퀴즈", desc: "단어 · 문법 · 일본 속담 핵심 15문제 O / X 판별" },
+          mixed: { name: "JLPT 종합 실전 모의고사", desc: "청해, 어휘, 관용구, 빈칸, 문법, 독해, 말하기, OX 통합 출제" }
         }
       },
 
@@ -591,6 +594,8 @@ document.addEventListener("DOMContentLoaded", () => {
       authGoLogin: "로그인",
       footerTitle: "HSK 3.0 · IELTS · JLPT 다국어 스마트 러닝",
       footerDesc: "Web Speech API 고음질 원어민 발음 지원",
+      oxTrueSub: "맞음 (True)",
+      oxFalseSub: "틀림 (False)",
 
       prompts: {
         hsk_vocab_reverse: "제시된 뜻을 가진 중국어 단어를 고르세요.",
@@ -601,6 +606,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hsk_cloze: "문맥과 어휘 짝꿍(搭配)을 고려하여 빈칸에 들어갈 단어를 고르세요.",
         hsk_reading: "지문을 주의 깊게 읽고 가장 알맞은 보기를 고르세요.",
         hsk_grammar: "문법 규칙과 어순에 맞는 가장 올바른 보기를 고르세요.",
+        hsk_ox: "위 설명 또는 문장이 맞으면 O, 틀리면 X를 고르세요.",
         ielts_vocab_reverse: "Select the correct academic word that matches the meaning:",
         ielts_vocab_meaning: "Select the correct Korean meaning for this academic word:",
         ielts_listening: "🎧 Listen carefully to the audio and select the most accurate answer:",
@@ -609,6 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ielts_cloze: "Select the natural academic collocation for the blank:",
         ielts_reading: "지문을 주의 깊게 읽고 가장 알맞은 보기를 고르세요.",
         ielts_grammar: "Choose the sentence with flawless academic grammar and structure:",
+        ielts_ox: "위 설명 또는 영어 문장이 맞으면 O, 틀리면 X를 고르세요.",
         jlpt_vocab_reverse: "제시된 뜻을 가진 올바른 일본어 어휘를 고르세요.",
         jlpt_vocab_meaning: "다음 일본어 어휘의 올바른 한국어 뜻을 고르세요.",
         jlpt_listening: "🎧 일본어 대화와 질문을 잘 듣고 가장 알맞은 답을 고르세요.",
@@ -616,7 +623,8 @@ document.addEventListener("DOMContentLoaded", () => {
         jlpt_idiom_meaning: "다음 일본어 관용구·속담의 올바른 의미를 고르세요.",
         jlpt_cloze: "문맥과 자연스러운 일본어 연어(共起表現)를 고려해 빈칸에 들어갈 말을 고르세요.",
         jlpt_reading: "일본어 지문을 주의 깊게 읽고 질문에 가장 알맞은 보기를 고르세요.",
-        jlpt_grammar: "일본어 문법 규칙과 문맥에 가장 알맞은 문장을 고르세요."
+        jlpt_grammar: "일본어 문법 규칙과 문맥에 가장 알맞은 문장을 고르세요.",
+        jlpt_ox: "위 설명 또는 일본어 문장이 맞으면 O, 틀리면 X를 고르세요."
       }
     },
 
@@ -652,7 +660,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "阅读第一部分填空", desc: "3秒速答！高频固定搭配强化训练" },
           reading: { name: "阅读二·三部分长文理解", desc: "初(5~10行)·中(10~20行)·高(20~30行)真题长文阅读与选项匹配" },
           dictation: { name: "口语听写跟读", desc: "听母语原音跟读句子，智能比对发音与错字" },
-          mixed: { name: "综合全真模拟考试", desc: "听力、词汇、成语、填空、语法、口语全方位模拟" }
+          ox: { name: "OX 判断快答", desc: "词汇 · 语法 · 谚语核心考点 15题 O / X 判断" },
+          mixed: { name: "综合全真模拟考试", desc: "听力、词汇、成语、填空、语法、口语、OX 全方位模拟" }
         }
       },
       ielts: {
@@ -672,7 +681,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "阅读搭配填空", desc: "学术高频固定词汇搭配 (Collocations)" },
           reading: { name: "雅思阅读长文理解 (Reading)", desc: "5~10行 / 10~20行 / 20~30行真题长文精读与同义替换解题" },
           dictation: { name: "口语听写跟读 (Speaking)", desc: "按 Band 5.0 / 5.5~6.5 / 6.5~8.0 听原音跟读句子" },
-          mixed: { name: "综合全真模拟考试", desc: "听力、词汇、习语、搭配、语法、口语全方位模拟" }
+          ox: { name: "OX 判断快答", desc: "词汇 · 语法 · 英语谚语核心 15题 O / X 判断" },
+          mixed: { name: "综合全真模拟考试", desc: "听力、词汇、习语、搭配、语法、口语、OX 全方位模拟" }
         }
       },
       jlpt: {
@@ -687,7 +697,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "共起搭配填空", desc: "高频固定搭配与副词呼应训练" },
           reading: { name: "长文读解 (読解)", desc: "短文·中文·长文阅读理解与推理" },
           dictation: { name: "日语口语跟读", desc: "听日语母语发音跟读句子并逐字比对" },
-          mixed: { name: "JLPT 综合全真模拟", desc: "听解、词汇、惯用句、填空、语法、读解综合测试" }
+          ox: { name: "OX 判断快答", desc: "词汇 · 语法 · 日语谚语核心 15题 O / X 判断" },
+          mixed: { name: "JLPT 综合全真模拟", desc: "听解、词汇、惯用句、填空、语法、读解、OX 综合测试" }
         }
       },
 
@@ -825,6 +836,8 @@ document.addEventListener("DOMContentLoaded", () => {
       authGoLogin: "返回登录",
       footerTitle: "HSK 3.0 · 雅思 (IELTS) · JLPT 多语言智能学习平台",
       footerDesc: "基于 Web Speech API 提供母语级高清发音",
+      oxTrueSub: "正确 (True)",
+      oxFalseSub: "错误 (False)",
 
       prompts: {
         hsk_vocab_reverse: "请选择与释义对应的中文词汇：",
@@ -835,6 +848,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hsk_cloze: "结合上下文语境与词语搭配，选择最合适填入的词汇：",
         hsk_reading: "请仔细阅读上方短文，选出最符合文意的一项：",
         hsk_grammar: "根据语法规则与语序，选择最正确的选项：",
+        hsk_ox: "请判断上方说明或句子是否正确：正确选 O，错误选 X。",
         ielts_vocab_reverse: "请选择与释义对应的学术英语单词：",
         ielts_vocab_meaning: "请选择该学术英语单词的正确释义：",
         ielts_listening: "🎧 请仔细听录音内容，选择最符合题意的答案：",
@@ -843,6 +857,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ielts_cloze: "请选择横线处最自然地道的学术固定搭配：",
         ielts_reading: "请仔细阅读上方短文，选出最符合题意的一项：",
         ielts_grammar: "请选择语法与句型结构最标准规范的句子：",
+        ielts_ox: "请判断上方说明或英语句子是否正确：正确选 O，错误选 X。",
         jlpt_vocab_reverse: "请选择与释义对应的日语词汇：",
         jlpt_vocab_meaning: "请选择该日语词汇的正确释义：",
         jlpt_listening: "🎧 请仔细听日语对话与问题，选择最正确的答案：",
@@ -850,7 +865,8 @@ document.addEventListener("DOMContentLoaded", () => {
         jlpt_idiom_meaning: "请选择该日语惯用句的正确含义：",
         jlpt_cloze: "结合上下文与日语共起搭配，选择最合适的词汇：",
         jlpt_reading: "请仔细阅读日语短文，选出最符合文意的一项：",
-        jlpt_grammar: "根据日语语法规则，选择最正确的句子："
+        jlpt_grammar: "根据日语语法规则，选择最正确的句子：",
+        jlpt_ox: "请判断上方说明或日语句子是否正确：正确选 O，错误选 X。"
       }
     },
 
@@ -886,6 +902,7 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "Reading Part 1 Cloze", desc: "Quick answer! Standard collocations training" },
           reading: { name: "Reading Part 2 & 3 Passages", desc: "Graded passages (5-10 / 10-20 / 20-30 lines) & comprehension" },
           dictation: { name: "Speaking Dictation", desc: "Listen & repeat Chinese sentences with character diff" },
+          ox: { name: "OX True/False Quiz", desc: "15 True/False questions across vocab, grammar & proverbs" },
           mixed: { name: "Comprehensive Mock Exam", desc: "Full simulation covering all sections" }
         }
       },
@@ -901,7 +918,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "Collocation Cloze", desc: "Band-graded frequent fixed collocations" },
           reading: { name: "IELTS Reading Passages", desc: "Graded passages (5-10 / 10-20 / 20-30 lines) & paraphrasing" },
           dictation: { name: "Speaking Dictation", desc: "Band 5.0 / 5.5~6.5 / 6.5~8.0 speaking & listening dictation" },
-          mixed: { name: "Comprehensive Mock Exam", desc: "All-in-one test covering listening, vocab, grammar & speaking" }
+          ox: { name: "OX True/False Quiz", desc: "15 True/False questions across vocab, grammar & proverbs" },
+          mixed: { name: "Comprehensive Mock Exam", desc: "All-in-one test covering listening, vocab, grammar & OX" }
         },
         diffLabels: {
           "하": { label: "🟢 Easy (Band 5.0)", chip: "Easy (Band 5.0)", desc: "Band 5.0 essential daily vocab, Section 1 dialogue & short sentences" },
@@ -921,7 +939,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "Collocation Cloze", desc: "Natural Japanese verb/noun & adverb collocations" },
           reading: { name: "Reading Passages (読解)", desc: "Short, medium, and long Japanese passages" },
           dictation: { name: "Japanese Speaking Dictation", desc: "Listen & repeat Japanese sentences with character diff" },
-          mixed: { name: "JLPT Full Mock Exam", desc: "All-in-one JLPT test across all 7 skill areas" }
+          ox: { name: "OX True/False Quiz", desc: "15 True/False questions across vocab, grammar & proverbs" },
+          mixed: { name: "JLPT Full Mock Exam", desc: "All-in-one JLPT test across all skill areas" }
         }
       },
 
@@ -1059,6 +1078,8 @@ document.addEventListener("DOMContentLoaded", () => {
       authGoLogin: "Log In",
       footerTitle: "New HSK 3.0 · IELTS · JLPT Multilingual Smart Learning",
       footerDesc: "Powered by Web Speech API Native Audio",
+      oxTrueSub: "True (O)",
+      oxFalseSub: "False (X)",
 
       prompts: {
         hsk_vocab_reverse: "Choose the Chinese word matching the given meaning:",
@@ -1069,6 +1090,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hsk_cloze: "Choose the best word based on sentence context and collocation:",
         hsk_reading: "Read the passage carefully and select the best answer:",
         hsk_grammar: "Choose the sentence with correct grammar and word order:",
+        hsk_ox: "Read the statement or sentence above and choose O (True) or X (False):",
         ielts_vocab_reverse: "Select the academic word that matches the meaning:",
         ielts_vocab_meaning: "Select the correct meaning for this academic word:",
         ielts_listening: "🎧 Listen carefully and select the most accurate answer:",
@@ -1077,6 +1099,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ielts_cloze: "Select the natural academic collocation for the blank:",
         ielts_reading: "Read the passage carefully and select the best answer:",
         ielts_grammar: "Choose the sentence with flawless grammar and structure:",
+        ielts_ox: "Read the statement or English sentence above and choose O (True) or X (False):",
         jlpt_vocab_reverse: "Select the Japanese word matching the given meaning:",
         jlpt_vocab_meaning: "Select the correct meaning for this Japanese word:",
         jlpt_listening: "🎧 Listen carefully to the Japanese dialogue and select the best answer:",
@@ -1084,7 +1107,8 @@ document.addEventListener("DOMContentLoaded", () => {
         jlpt_idiom_meaning: "Select the correct meaning of this Japanese idiom:",
         jlpt_cloze: "Select the natural Japanese collocation for the blank:",
         jlpt_reading: "Read the Japanese passage carefully and select the best answer:",
-        jlpt_grammar: "Choose the sentence with correct Japanese grammar and structure:"
+        jlpt_grammar: "Choose the sentence with correct Japanese grammar and structure:",
+        jlpt_ox: "Read the statement or Japanese sentence above and choose O (True) or X (False):"
       }
     },
 
@@ -1120,7 +1144,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "読解第1部分 穴埋め", desc: "頻出コロケーション(搭配)の瞬発トレーニング" },
           reading: { name: "読解第2・3部分 長文読解", desc: "初級・中級・上級の長文パッセージ読解" },
           dictation: { name: "スピーキング・ディクテーション", desc: "ネイティブ音声を聞いて復唱＆文字単位の精密比較" },
-          mixed: { name: "総合実践模擬試験", desc: "リスニング・語彙・成語・文法・読解・発音の総合出題" }
+          ox: { name: "OX マルバツクイズ", desc: "単語・文法・ことわざの重要15問 O / X 判定" },
+          mixed: { name: "総合実践模擬試験", desc: "リスニング・語彙・成語・文法・読解・OXの総合出題" }
         }
       },
       ielts: {
@@ -1135,6 +1160,7 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "コロケーション穴埋め", desc: "頻出アカデミック連語(Collocations)完成" },
           reading: { name: "IELTS 長文読解", desc: "レベル別パッセージ読解＆パラフレーズ推論" },
           dictation: { name: "スピーキング復唱練習", desc: "英文を聞いて正確に発音＆単語単位で精密比較" },
+          ox: { name: "OX マルバツクイズ", desc: "単語・文法・英語ことわざの重要15問 O / X 判定" },
           mixed: { name: "総合実践模擬試験", desc: "全パート統合の実践テスト" }
         }
       },
@@ -1150,7 +1176,8 @@ document.addEventListener("DOMContentLoaded", () => {
           cloze: { name: "共起表現・穴埋め (Cloze)", desc: "自然な日本語コロケーションと副詞の呼応" },
           reading: { name: "長文読解 (Reading)", desc: "短文・中文・長文パッセージの読解演習" },
           dictation: { name: "日本語シャドーイング・復唱", desc: "ネイティブ音声を聞いて発話し文字単位で精密判定" },
-          mixed: { name: "JLPT 総合模擬試験", desc: "聴解・語彙・慣用句・文法・読解・発音の総合出題" }
+          ox: { name: "OX マルバツクイズ", desc: "単語・文法・日本語ことわざの重要15問 O / X 判定" },
+          mixed: { name: "JLPT 総合模擬試験", desc: "聴解・語彙・慣用句・文法・読解・OXの総合出題" }
         }
       },
 
@@ -1288,6 +1315,8 @@ document.addEventListener("DOMContentLoaded", () => {
       authGoLogin: "ログイン",
       footerTitle: "New HSK 3.0 · IELTS · JLPT 多言語スマートラーニング",
       footerDesc: "Web Speech API 高音質ネイティブ発音対応",
+      oxTrueSub: "正しい (True)",
+      oxFalseSub: "誤り (False)",
 
       prompts: {
         hsk_vocab_reverse: "提示された意味に合う中国語の単語を選んでください：",
@@ -1298,6 +1327,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hsk_cloze: "文脈とコロケーションを考慮して空欄に入る語を選んでください：",
         hsk_reading: "本文を注意深く読んで最も適切な選択肢を選んでください：",
         hsk_grammar: "文法規則と語順に合う最も正しい文を選んでください：",
+        hsk_ox: "上の説明または中国語文が正しければ O、誤っていれば X を選んでください：",
         ielts_vocab_reverse: "意味に一致する英単語を選んでください：",
         ielts_vocab_meaning: "この英単語の正しい意味を選んでください：",
         ielts_listening: "🎧 音声を注意深く聞いて正しい答えを選んでください：",
@@ -1306,6 +1336,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ielts_cloze: "空欄に入る自然な英語コロケーションを選んでください：",
         ielts_reading: "パッセージを読んで最も適切な選択肢を選んでください：",
         ielts_grammar: "文法と構造が最も適切な英文を選んでください：",
+        ielts_ox: "上の説明または英文が正しければ O、誤っていれば X を選んでください：",
         jlpt_vocab_reverse: "提示された意味に合う日本語の語彙を選んでください：",
         jlpt_vocab_meaning: "次の日本語語彙の正しい意味を選んでください：",
         jlpt_listening: "🎧 日本語の対話と質問をよく聞いて、最も適切な答えを選んでください：",
@@ -1313,7 +1344,8 @@ document.addEventListener("DOMContentLoaded", () => {
         jlpt_idiom_meaning: "次の日本語慣用句・ことわざの正しい意味を選んでください：",
         jlpt_cloze: "文脈と自然な共起表現を考慮して空欄に入る語を選んでください：",
         jlpt_reading: "日本語の文章を注意深く読んで最も適切な選択肢を選んでください：",
-        jlpt_grammar: "日本語の文法規則に最も合致する正しい文を選んでください："
+        jlpt_grammar: "日本語の文法規則に最も合致する正しい文を選んでください：",
+        jlpt_ox: "上の説明または日本語文が正しければ O、誤っていれば X を選んでください："
       }
     }
   };
@@ -1345,9 +1377,9 @@ document.addEventListener("DOMContentLoaded", () => {
       jlpt: `JLPT ${currentJlptLevel}`
     };
     const icons = {
-      hsk: { vocab: "🎯", grammar: "📑", listening: "🎧", chengyu: "🀄", cloze: "🔗", reading: "📖", dictation: "🎙️", mixed: "🎲" },
-      ielts: { vocab: "🎯", grammar: "📑", listening: "🎧", chengyu: "💡", cloze: "🔗", reading: "📖", dictation: "🎙️", mixed: "🎲" },
-      jlpt: { vocab: "🎯", grammar: "📑", listening: "🎧", chengyu: "🏮", cloze: "🔗", reading: "📖", dictation: "🎙️", mixed: "🎲" }
+      hsk: { vocab: "🎯", grammar: "📑", listening: "🎧", chengyu: "🀄", cloze: "🔗", reading: "📖", dictation: "🎙️", ox: "⭕", mixed: "🎲" },
+      ielts: { vocab: "🎯", grammar: "📑", listening: "🎧", chengyu: "💡", cloze: "🔗", reading: "📖", dictation: "🎙️", ox: "⭕", mixed: "🎲" },
+      jlpt: { vocab: "🎯", grammar: "📑", listening: "🎧", chengyu: "🏮", cloze: "🔗", reading: "📖", dictation: "🎙️", ox: "⭕", mixed: "🎲" }
     };
     const modes = {};
     if (conf && conf.modes) {
@@ -1745,7 +1777,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function mergeDatasetObj(baseObj = {}, patchObj = {}) {
     if (!patchObj || typeof patchObj !== "object") return baseObj;
     const merged = { ...baseObj };
-    const modeKeys = ["vocab", "grammar", "listening", "chengyu", "idioms", "colloc", "cloze", "reading", "dictation"];
+    const modeKeys = ["vocab", "grammar", "listening", "chengyu", "idioms", "colloc", "cloze", "reading", "dictation", "ox"];
     modeKeys.forEach((mk) => {
       if (Array.isArray(patchObj[mk])) {
         merged[mk] = mergeItemLists(merged[mk] || [], patchObj[mk]);
@@ -1812,8 +1844,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const [
         lv1, lv2, lv3, lv4, lv5, lv6, lv79,
         jN5, jN4, jN3, jN2, jN1,
-        hv, hc, hch, hcl, hg, hl, hd, hrd,
-        iv, il, ii, ic, ig, idic, ird,
+        hv, hc, hch, hcl, hg, hl, hd, hrd, hox,
+        iv, il, ii, ic, ig, idic, ird, iox,
+        jox,
         customJson
       ] = await Promise.all([
         ...levelPromises,
@@ -1826,6 +1859,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fetchJsonSafe("vocab/hsk5_listening.json"),
         fetchJsonSafe("vocab/hsk5_dictation.json"),
         fetchJsonSafe("vocab/hsk5_reading.json"),
+        fetchJsonSafe("vocab/hsk5_ox.json"),
         fetchJsonSafe("ielts/ielts_vocab.json"),
         fetchJsonSafe("ielts/ielts_listening.json"),
         fetchJsonSafe("ielts/ielts_idioms.json"),
@@ -1833,6 +1867,8 @@ document.addEventListener("DOMContentLoaded", () => {
         fetchJsonSafe("ielts/ielts_grammar.json"),
         fetchJsonSafe("ielts/ielts_dictation.json"),
         fetchJsonSafe("ielts/ielts_reading.json"),
+        fetchJsonSafe("ielts/ielts_ox.json"),
+        fetchJsonSafe("jlpt/jlpt_ox.json"),
         fetchJsonSafe("vocab/custom_questions.json")
       ]);
 
@@ -1861,6 +1897,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Array.isArray(hl)) hsk5Individual.listening = hl;
       if (Array.isArray(hd)) hsk5Individual.dictation = hd;
       if (Array.isArray(hrd)) hsk5Individual.reading = hrd;
+      if (Array.isArray(hox)) hsk5Individual.ox = hox;
       if (Object.keys(hsk5Individual).length > 0) {
         hskLevelsData["5"] = mergeDatasetObj(hskLevelsData["5"] || {}, hsk5Individual);
       }
@@ -1873,8 +1910,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Array.isArray(ig)) ieltsIndividual.grammar = ig;
       if (Array.isArray(idic)) ieltsIndividual.dictation = idic;
       if (Array.isArray(ird)) ieltsIndividual.reading = ird;
+      if (Array.isArray(iox)) ieltsIndividual.ox = iox;
       if (Object.keys(ieltsIndividual).length > 0) {
         ieltsData = mergeDatasetObj(ieltsData || {}, ieltsIndividual);
+      }
+
+      if (Array.isArray(jox) && jox.length > 0) {
+        jlptLevelsData["N2"] = mergeDatasetObj(jlptLevelsData["N2"] || {}, { ox: jox });
       }
 
       if (customJson && typeof customJson === "object") {
@@ -2015,21 +2057,29 @@ document.addEventListener("DOMContentLoaded", () => {
     let totalItemsCount = 0;
 
     if (currentLanguage === "hsk") {
+      const hskOxLen = (hskData.ox && hskData.ox.length > 0)
+        ? hskData.ox.length
+        : (hskLevelsData?.["5"]?.ox?.length || window.APP_DATA?.hsk?.ox?.length || 0);
       totalItemsCount = (hskData.vocab?.length || 0) +
                         (hskData.listening?.length || 0) +
                         (hskData.chengyu?.length || 0) +
                         (hskData.cloze?.length || 0) +
                         (hskData.reading?.length || 0) +
                         (hskData.grammar?.length || 0) +
-                        (hskData.dictation?.length || 0);
+                        (hskData.dictation?.length || 0) +
+                        hskOxLen;
     } else if (currentLanguage === "jlpt") {
+      const jlptOxLen = (jlptData.ox && jlptData.ox.length > 0)
+        ? jlptData.ox.length
+        : (jlptLevelsData?.["N2"]?.ox?.length || window.APP_DATA?.jlpt?.ox?.length || 0);
       totalItemsCount = (jlptData.vocab?.length || 0) +
                         (jlptData.listening?.length || 0) +
                         ((jlptData.idioms || jlptData.chengyu)?.length || 0) +
                         (jlptData.cloze?.length || 0) +
                         (jlptData.reading?.length || 0) +
                         (jlptData.grammar?.length || 0) +
-                        (jlptData.dictation?.length || 0);
+                        (jlptData.dictation?.length || 0) +
+                        jlptOxLen;
     } else {
       totalItemsCount = (ieltsData.vocab?.length || 0) +
                         (ieltsData.listening?.length || 0) +
@@ -2037,7 +2087,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         (ieltsData.cloze?.length || 0) +
                         (ieltsData.reading?.length || 0) +
                         (ieltsData.grammar?.length || 0) +
-                        (ieltsData.dictation?.length || 0);
+                        (ieltsData.dictation?.length || 0) +
+                        (ieltsData.ox?.length || 0);
     }
 
     let mastered = 0;
@@ -2338,6 +2389,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const cnt = (ds && ds.listening) ? ds.listening.length : 0;
       return u === "zh" ? `${cnt}对话` : (u === "en" ? `${cnt} dialogues` : (u === "ja" ? `${cnt}対話` : `${cnt}대화`));
     }
+    if (key === "ox") {
+      let cnt = (ds && Array.isArray(ds.ox) && ds.ox.length > 0) ? ds.ox.length : 0;
+      if (!cnt) {
+        if (currentLanguage === "hsk") cnt = hskLevelsData?.["5"]?.ox?.length || window.APP_DATA?.hsk?.ox?.length || 0;
+        else if (currentLanguage === "jlpt") cnt = jlptLevelsData?.["N2"]?.ox?.length || window.APP_DATA?.jlpt?.ox?.length || 0;
+      }
+      return u === "zh" ? `${cnt}题` : (u === "en" ? `${cnt} Qs` : (u === "ja" ? `${cnt}問` : `${cnt}문제`));
+    }
     return "";
   }
 
@@ -2369,6 +2428,12 @@ document.addEventListener("DOMContentLoaded", () => {
           currentDifficulty = "하";
           diffBtns.forEach(b => {
             b.classList.toggle("active", b.getAttribute("data-diff") === "하");
+          });
+        } else if (key === "ox") {
+          // OX 퀴즈 모드 선택 시 단어·문법·속담 15문제 전체를 바로 풀 수 있도록 기본 15문제로 자동 세팅 (언제든 5/10/15/전체 변경 가능)
+          questionCount = 15;
+          countBtns.forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-count") === "15");
           });
         }
       });
@@ -3002,8 +3067,38 @@ document.addEventListener("DOMContentLoaded", () => {
             exampleKr: `${translation} (${pinyin})`
           };
         });
+      } else if (mode === "ox") {
+        const fallbackHskOx = hskLevelsData?.["5"]?.ox || window.APP_DATA?.hsk?.ox || [];
+        const pool = (hskData.ox && hskData.ox.length > 0) ? hskData.ox : fallbackHskOx;
+        const oxCount = (count === "all") ? (pool.length || 15) : count;
+        const filtered = filterByDifficultyAndSrs(pool, diff, oxCount);
+        rawItems = filtered.map(item => {
+          const normAns = String(item.answer || "O").trim().toUpperCase() === "X" ? "X" : "O";
+          const domainTag = item.domain ? `[${item.domain}] ` : "";
+          return {
+            type: "ox",
+            rawItem: item,
+            isReview: Boolean(item._isReview),
+            difficulty: item.difficulty || diff,
+            category: item.category || `⭕ HSK OX 퀴즈 · ${item.domain || "통합"}`,
+            chinese: item.question,
+            pinyin: item.target ? `${domainTag}핵심 포인트: ${item.target}` : "",
+            postAnswerPinyin: item.pinyin || "",
+            speechText: item.speechText || "",
+            postAnswerSpeechText: item.postAnswerSpeechText || item.example || "",
+            promptKey: "hsk_ox",
+            prompt: "위 설명 또는 문장이 맞으면 O, 틀리면 X를 고르세요.",
+            options: ["O", "X"],
+            _shuffled: true,
+            answer: normAns,
+            collocation: item.collocation || item.target || "-",
+            detail: item.explanation || "",
+            exampleCn: item.example || item.target || "-",
+            exampleKr: item.translation || "-"
+          };
+        });
       } else if (mode === "mixed") {
-        const perMode = (count === "all") ? "all" : Math.max(2, Math.ceil(count / 7) + 1);
+        const perMode = (count === "all") ? "all" : Math.max(2, Math.ceil(count / 8) + 1);
         const l = buildQuestions("hsk", "listening", perMode, diff);
         const v = buildQuestions("hsk", "vocab", perMode, diff);
         const ch = buildQuestions("hsk", "chengyu", perMode, diff);
@@ -3011,7 +3106,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const r = buildQuestions("hsk", "reading", perMode, diff);
         const g = buildQuestions("hsk", "grammar", perMode, diff);
         const d = buildQuestions("hsk", "dictation", perMode, diff);
-        const combined = [...l, ...v, ...ch, ...cl, ...r, ...g, ...d];
+        const ox = buildQuestions("hsk", "ox", perMode, diff);
+        const combined = [...l, ...v, ...ch, ...cl, ...r, ...g, ...d, ...ox];
         // 오답 복습(isReview) 문제를 최우선 배치하고 나머지를 무작위 셔플
         const rev = shuffle(combined.filter(q => q.isReview));
         const rest = shuffle(combined.filter(q => !q.isReview));
@@ -3254,8 +3350,37 @@ document.addEventListener("DOMContentLoaded", () => {
             exampleKr: translation
           };
         });
+      } else if (mode === "ox") {
+        const pool = ieltsData.ox || window.APP_DATA?.ielts?.ox || [];
+        const oxCount = (count === "all") ? (pool.length || 15) : count;
+        const filtered = filterByDifficultyAndSrs(pool, diff, oxCount);
+        rawItems = filtered.map(item => {
+          const normAns = String(item.answer || "O").trim().toUpperCase() === "X" ? "X" : "O";
+          const domainTag = item.domain ? `[${item.domain}] ` : "";
+          return {
+            type: "ox",
+            rawItem: item,
+            isReview: Boolean(item._isReview),
+            difficulty: item.difficulty || diff,
+            category: item.category || `⭕ IELTS OX Quiz · ${item.domain || "Integrated"}`,
+            chinese: item.question,
+            pinyin: item.target ? `${domainTag}Key Target: ${item.target}` : "",
+            postAnswerPinyin: item.pinyin || "",
+            speechText: item.speechText || "",
+            postAnswerSpeechText: item.postAnswerSpeechText || item.example || "",
+            promptKey: "ielts_ox",
+            prompt: "위 설명 또는 영어 문장이 맞으면 O, 틀리면 X를 고르세요.",
+            options: ["O", "X"],
+            _shuffled: true,
+            answer: normAns,
+            collocation: item.collocation || item.target || "-",
+            detail: item.explanation || "",
+            exampleCn: item.example || item.target || "-",
+            exampleKr: item.translation || "-"
+          };
+        });
       } else if (mode === "mixed") {
-        const perMode = (count === "all") ? "all" : Math.max(2, Math.ceil(count / 7) + 1);
+        const perMode = (count === "all") ? "all" : Math.max(2, Math.ceil(count / 8) + 1);
         const l = buildQuestions("ielts", "listening", perMode, diff);
         const v = buildQuestions("ielts", "vocab", perMode, diff);
         const id = buildQuestions("ielts", "chengyu", perMode, diff);
@@ -3263,7 +3388,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const r = buildQuestions("ielts", "reading", perMode, diff);
         const g = buildQuestions("ielts", "grammar", perMode, diff);
         const d = buildQuestions("ielts", "dictation", perMode, diff);
-        const combined = [...l, ...v, ...id, ...cl, ...r, ...g, ...d];
+        const ox = buildQuestions("ielts", "ox", perMode, diff);
+        const combined = [...l, ...v, ...id, ...cl, ...r, ...g, ...d, ...ox];
         const rev = shuffle(combined.filter(q => q.isReview));
         const rest = shuffle(combined.filter(q => !q.isReview));
         rawItems = [...rev, ...rest];
@@ -3512,8 +3638,38 @@ document.addEventListener("DOMContentLoaded", () => {
             exampleKr: translation
           };
         });
+      } else if (mode === "ox") {
+        const fallbackJlptOx = jlptLevelsData?.["N2"]?.ox || window.APP_DATA?.jlpt?.ox || [];
+        const pool = (ds.ox && ds.ox.length > 0) ? ds.ox : fallbackJlptOx;
+        const oxCount = (count === "all") ? (pool.length || 15) : count;
+        const filtered = filterByDifficultyAndSrs(pool, diff, oxCount);
+        rawItems = filtered.map(item => {
+          const normAns = String(item.answer || "O").trim().toUpperCase() === "X" ? "X" : "O";
+          const domainTag = item.domain ? `[${item.domain}] ` : "";
+          return {
+            type: "ox",
+            rawItem: item,
+            isReview: Boolean(item._isReview),
+            difficulty: item.difficulty || diff,
+            category: item.category || `⭕ JLPT ${currentJlptLevel} OX 퀴즈 · ${item.domain || "통합"}`,
+            chinese: item.question,
+            pinyin: item.target ? `${domainTag}핵심 포인트: ${item.target}` : "",
+            postAnswerPinyin: item.pinyin || "",
+            speechText: item.speechText || "",
+            postAnswerSpeechText: item.postAnswerSpeechText || item.example || "",
+            promptKey: "jlpt_ox",
+            prompt: "위 설명 또는 일본어 문장이 맞으면 O, 틀리면 X를 고르세요.",
+            options: ["O", "X"],
+            _shuffled: true,
+            answer: normAns,
+            collocation: item.collocation || item.target || "-",
+            detail: item.explanation || "",
+            exampleCn: item.example || item.target || "-",
+            exampleKr: item.translation || "-"
+          };
+        });
       } else if (mode === "mixed") {
-        const perMode = (count === "all") ? "all" : Math.max(2, Math.ceil(count / 7) + 1);
+        const perMode = (count === "all") ? "all" : Math.max(2, Math.ceil(count / 8) + 1);
         const l = buildQuestions("jlpt", "listening", perMode, diff);
         const v = buildQuestions("jlpt", "vocab", perMode, diff);
         const id = buildQuestions("jlpt", "chengyu", perMode, diff);
@@ -3521,7 +3677,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const r = buildQuestions("jlpt", "reading", perMode, diff);
         const g = buildQuestions("jlpt", "grammar", perMode, diff);
         const d = buildQuestions("jlpt", "dictation", perMode, diff);
-        const combined = [...l, ...v, ...id, ...cl, ...r, ...g, ...d];
+        const ox = buildQuestions("jlpt", "ox", perMode, diff);
+        const combined = [...l, ...v, ...id, ...cl, ...r, ...g, ...d, ...ox];
         const rev = shuffle(combined.filter(q => q.isReview));
         const rest = shuffle(combined.filter(q => !q.isReview));
         rawItems = [...rev, ...rest];
@@ -3675,6 +3832,14 @@ document.addEventListener("DOMContentLoaded", () => {
         addRow("🗣️ 발음/병음 가이드:", q.pinyin);
       }
       addRow("👁️ 정답 원문 힌트:", q.chinese || "-");
+    } else if (q.type === "ox") {
+      addRow("🎯 출제 영역 & 대상:", `${raw.domain || "통합"} · ${raw.target || "-"}`);
+      if (q.collocation) {
+        addRow("🔗 핵심 규칙/연어:", q.collocation);
+      }
+      if (q.exampleCn && q.exampleKr) {
+        addRow("📖 표준 예문 단서:", `${q.exampleCn} (${q.exampleKr})`);
+      }
     } else {
       addRow("💡 핵심 포인트:", q.collocation || "-");
       addRow("📌 풀이 힌트:", q.detail || "-");
@@ -4235,7 +4400,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     questionCategory.textContent = q.category;
 
-    // 듣기 모드 vs 딕테이션 모드 vs 독해 모드 vs 일반 모드 UI 분기
+    // 듣기 모드 vs 딕테이션 모드 vs 독해 모드 vs OX 모드 vs 일반 모드 UI 분기
+    if (standardQuestionBody) {
+      standardQuestionBody.classList.toggle("ox-question-body", q.type === "ox");
+    }
+    if (optionsList) {
+      optionsList.classList.toggle("ox-grid", q.type === "ox");
+    }
+
     if (q.type === "listening") {
       listeningPlayerBox.classList.remove("hidden");
       standardQuestionBody.classList.add("hidden");
@@ -4266,7 +4438,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (readingBox) readingBox.classList.add("hidden");
       standardQuestionBody.classList.remove("hidden");
       optionsList.classList.remove("hidden");
-      // 문제 풀이 전 발음이 정답을 노출하는 경우(역방향 어휘, 문법)에는 정답 선택 전까지 발음 버튼 숨김
+      // 문제 풀이 전 발음이 정답을 노출하는 경우(역방향 어휘, 문법, OX 함정 문장)에는 정답 선택 전까지 발음 버튼 숨김
       ttsBtn.style.display = currentSpeechText ? "inline-flex" : "none";
 
       mainChinese.textContent = q.chinese;
@@ -4279,7 +4451,7 @@ document.addEventListener("DOMContentLoaded", () => {
     standardExampleCard.classList.remove("hidden");
 
     if (q.type !== "dictation") {
-      // 4지선다 보기 무작위 셔플 보장
+      // 4지선다 보기 무작위 셔플 보장 (단, OX 퀴즈는 _shuffled: true 로 항상 O 좌측 / X 우측 고정)
       if (!q._shuffled) {
         q.options = shuffle([...q.options]);
         q._shuffled = true;
@@ -4288,11 +4460,18 @@ document.addEventListener("DOMContentLoaded", () => {
       optionsList.innerHTML = "";
       q.options.forEach((optText, idx) => {
         const btn = document.createElement("button");
-        btn.className = "option-btn";
-        btn.innerHTML = `
-          <span class="opt-idx">${idx + 1}</span>
-          <span class="opt-text">${escapeHtml(optText)}</span>
-        `;
+        if (q.type === "ox") {
+          const isO = String(optText).trim().toUpperCase() === "O";
+          const subLabel = isO ? (t.oxTrueSub || "맞음 (True)") : (t.oxFalseSub || "틀림 (False)");
+          btn.className = `option-btn ox-option-btn ${isO ? "ox-btn-o" : "ox-btn-x"}`;
+          btn.innerHTML = `<span class="ox-symbol">${isO ? "⭕" : "❌"}</span><span class="opt-text">${escapeHtml(optText)}</span><span class="ox-sublabel">${escapeHtml(subLabel)}</span>`;
+        } else {
+          btn.className = "option-btn";
+          btn.innerHTML = `
+            <span class="opt-idx">${idx + 1}</span>
+            <span class="opt-text">${escapeHtml(optText)}</span>
+          `;
+        }
         btn.addEventListener("click", () => handleSelectOption(btn, optText, q));
         optionsList.appendChild(btn);
       });
@@ -5220,9 +5399,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.innerText = text || "";
-    return div.innerHTML;
+    return String(text ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   // 9. 이벤트 바인딩
@@ -5517,6 +5699,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function detectItemMode(item) {
     if (!item || typeof item !== "object") return "vocab";
     if (Array.isArray(item.dialogue) || item.audioText || item.tip) return "listening";
+    if (typeof item.answer === "string" && ["O", "X"].includes(item.answer.trim().toUpperCase()) && !Array.isArray(item.options)) return "ox";
     if (item.chengyu) return "chengyu";
     if (item.idiom) return "idioms";
     if (item.passage && item.question) return "reading";
@@ -5581,7 +5764,7 @@ document.addEventListener("DOMContentLoaded", () => {
           addedCount += countItemsInObj(parsed.jlptLevels[lv]);
         });
       }
-    } else if (parsed.vocab || parsed.grammar || parsed.listening || parsed.chengyu || parsed.idioms || parsed.cloze || parsed.reading || parsed.dictation) {
+    } else if (parsed.vocab || parsed.grammar || parsed.listening || parsed.chengyu || parsed.idioms || parsed.cloze || parsed.reading || parsed.dictation || parsed.ox) {
       if (resolvedLevel === "ielts") {
         saved.ielts = mergeDatasetObj(saved.ielts, parsed);
       } else if (isJlptLv) {
@@ -5861,9 +6044,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 키보드 단축키 지원 (좌우 화살표: 카드 이동, 스페이스: 카드 뒤집기)
+  // 키보드 단축키 지원 (공부 모드 카드 이동·뒤집기 및 OX 퀴즈 O/X 빠른 응답)
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (quizView && quizView.classList.contains("active") && !answered && questions[currentIndex] && questions[currentIndex].type === "ox") {
+        const keyLower = String(e.key || "").toLowerCase();
+        const btns = optionsList ? optionsList.querySelectorAll(".option-btn") : [];
+        if ((keyLower === "o" || keyLower === "1") && btns[0]) {
+          e.preventDefault();
+          btns[0].click();
+          return;
+        }
+        if ((keyLower === "x" || keyLower === "2") && btns[1]) {
+          e.preventDefault();
+          btns[1].click();
+          return;
+        }
+      }
+
       if (activeNavTab !== "study") return;
       if (e.key === "ArrowLeft") {
         goPrevStudyCard();

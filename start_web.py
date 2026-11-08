@@ -17,8 +17,16 @@ import urllib.parse
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def sync_vocab_bundle():
-    """vocab/*.json 및 ielts/*.json 파일들을 vocab_data.js 로 번들링하여 file:// 직접 열기 완벽 지원"""
+    """vocab/*.json, ielts/*.json, jlpt/*.json 파일들을 vocab_data.js 로 번들링하여 file:// 직접 열기 완벽 지원"""
     try:
+        import shutil
+        import subprocess
+        build_script = os.path.join(BASE_DIR, "build_data.js")
+        if shutil.which("node") and os.path.exists(build_script):
+            res = subprocess.run(["node", build_script], cwd=BASE_DIR, capture_output=True, text=True, timeout=15)
+            if res.returncode == 0:
+                return
+
         vocab_dir = os.path.join(BASE_DIR, "vocab")
         ielts_dir = os.path.join(BASE_DIR, "ielts")
 
@@ -30,7 +38,8 @@ def sync_vocab_bundle():
             "grammar": "hsk5_grammar.json",
             "listening": "hsk5_listening.json",
             "dictation": "hsk5_dictation.json",
-            "reading": "hsk5_reading.json"
+            "reading": "hsk5_reading.json",
+            "ox": "hsk5_ox.json"
         }
         ielts_files = {
             "vocab": "ielts_vocab.json",
@@ -39,7 +48,8 @@ def sync_vocab_bundle():
             "cloze": "ielts_cloze.json",
             "grammar": "ielts_grammar.json",
             "dictation": "ielts_dictation.json",
-            "reading": "ielts_reading.json"
+            "reading": "ielts_reading.json",
+            "ox": "ielts_ox.json"
         }
 
         bundle = {"hsk": {}, "ielts": {}}
@@ -121,7 +131,8 @@ class CustomHTTPHandler(http.server.SimpleHTTPRequestHandler):
                     "grammar": "hsk5_grammar.json",
                     "listening": "hsk5_listening.json",
                     "dictation": "hsk5_dictation.json",
-                    "reading": "hsk5_reading.json"
+                    "reading": "hsk5_reading.json",
+                    "ox": "hsk5_ox.json"
                 },
                 "ielts": {
                     "vocab": "ielts_vocab.json",
@@ -130,7 +141,8 @@ class CustomHTTPHandler(http.server.SimpleHTTPRequestHandler):
                     "cloze": "ielts_cloze.json",
                     "grammar": "ielts_grammar.json",
                     "dictation": "ielts_dictation.json",
-                    "reading": "ielts_reading.json"
+                    "reading": "ielts_reading.json",
+                    "ox": "ielts_ox.json"
                 }
             }
 
