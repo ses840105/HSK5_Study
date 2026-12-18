@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const signupBtn = document.getElementById("signup-btn");
 
   const logoutBtn = document.getElementById("logout-btn");
+  const guestStartBtn = document.getElementById("guest-start-btn");
 
   // 상태 확인 및 메인 앱 상태 동기화
   function checkAuth() {
@@ -132,6 +133,15 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.removeItem("loggedInUser");
       loginIdInput.value = "";
       loginPwInput.value = "";
+      checkAuth();
+    });
+  }
+
+  // 게스트 즉시 시작 (로그인 없이 바로 학습 + 로컬 SRS 저장)
+  if (guestStartBtn && !guestStartBtn._studioBound) {
+    guestStartBtn._studioBound = true;
+    guestStartBtn.addEventListener("click", () => {
+      localStorage.setItem("loggedInUser", "guest");
       checkAuth();
     });
   }

@@ -1,6 +1,6 @@
 # HSK5_Study 프로젝트 개발 및 서브 에이전트 표준 가이드 (HSK5_Study Dev Guide)
 
-본 문서는 **HSK5_Study** (`/Users/essim/Desktop/HSK5_Study`, GitHub: [https://github.com/ses840105/HSK5_Study](https://github.com/ses840105/HSK5_Study), Live: [https://ses840105.github.io/HSK5_Study/](https://ses840105.github.io/HSK5_Study/))의 5대 전문 서브 에이전트 역할 및 책임, **5-Step Development Pipeline (기획부터 라이브 검증까지)**, 그리고 로컬/CI 자동화 도구 운영 표준을 정의합니다.
+본 문서는 **HSK5_Study** (`/Users/essim/private/03.HSK5_Study`, GitHub: [https://github.com/ses840105/HSK5_Study](https://github.com/ses840105/HSK5_Study), Live: [https://ses840105.github.io/HSK5_Study/](https://ses840105.github.io/HSK5_Study/))의 5대 전문 서브 에이전트 역할 및 책임, **5-Step Development Pipeline (기획부터 라이브 검증까지)**, 그리고 로컬/CI 자동화 도구 운영 표준을 정의합니다.
 
 ---
 

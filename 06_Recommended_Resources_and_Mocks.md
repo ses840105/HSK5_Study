@@ -41,3 +41,21 @@
 - **IBT 준비 요령**:
   - 맥북/PC에서 '중국어 간체자 간체 Pinyin 입력기'를 설치하고, 타자 연습을 미리 해두세요.
   - 자주 쓰는 5급 짝꿍 단어를 병음으로 빠르게 입력하는 감각을 익혀둡니다.
+
+---
+
+## 4. 🎬 검증된 YouTube HSK 5급 · HSK 3.0 추천 강의 (웹앱 `🎬 추천 강의` 탭 연동)
+
+> 2026년 12월 13일 **HSK 3.0 전면 시행** 기준(누적 3,600어휘 · 72문항 · 독해 문단배열 · 쓰기 71~72번 · HSKK 고급 연계)으로 검증된 42개 유튜브 링크가 홈페이지 상단 `🎬 추천 강의 (유튜브)` 탭에 통합되어 있습니다.
+
+### 🔥 HSK 3.0 개편 분석 & 실전 모의고사
+- **다락원 중국어** — [HSK 3.0 완벽 분석 (19:00)](https://www.youtube.com/watch?v=syMRqtovb6g) / [3.0 5급 모의고사 맛보기 (11:12)](https://www.youtube.com/watch?v=25ZuDpY995c)
+- **해커스중국어 오민경** — [HSK 3.0 5급 시험 총평 (22:17)](https://www.youtube.com/watch?v=Lis6OuEJjr0)
+- **효명쌤 중국어** — [3.0 듣기 모의고사 (55:14)](https://www.youtube.com/watch?v=dsMnVlUfya8) / [3.0 독해 36~70번 (52:37)](https://www.youtube.com/watch?v=o5K9ctQG4Kg) / [3.0 쓰기 71~72번 템플릿 (49:44)](https://www.youtube.com/watch?v=6__Y4n08bqI)
+- **MyChineseTeacherAmy** — [New HSK 5 3.0 공식 샘플 풀 테스트 (1:52:03)](https://www.youtube.com/watch?v=ZYPlGGmLVGE) / [Full Mock Exam 04 (1:51:14)](https://www.youtube.com/watch?v=8P7fWf2t1BU)
+
+### 📚 단어 반복 · 영역별 핵심 특강 · 원어민 채널
+- **HSK 3.0 어휘**: [김성협 1600단어 2621문장 (8:16:11)](https://www.youtube.com/watch?v=Xp1xStr2yKg) / [시사북스 3.0 단어장 20편](https://www.youtube.com/playlist?list=PLb-B5Gu5zKqA) / [HSK_time 3.0 단어장 14편](https://www.youtube.com/playlist?list=PLWGB5wd_WU98)
+- **빈출 반복 명강의**: [해커스 2시간 반복 (35.4만 회)](https://www.youtube.com/watch?v=kwIrDl_VVTo) / [찐화쌤 1300단어 아나운서 발음 (17.1만 회)](https://www.youtube.com/watch?v=-F01jy855uE)
+- **듣기·독해·쓰기**: [남미숙TV 90분 기출 듣기](https://www.youtube.com/watch?v=KrOOxrL5iUg) / [해커스 김동한 5급 정복 74편](https://www.youtube.com/playlist?list=PLuhKVbhT8tZsBQZZdg5JEYjrivdt4Nnls) / [성룡쌤 쓰기 만능 공식](https://www.youtube.com/watch?v=enL2z0b4wv4)
+- **원어민 채널**: [Mandarin Corner Part 1](https://www.youtube.com/watch?v=Nby-Vl7ghm8) · [Part 2](https://www.youtube.com/watch?v=LCHQFCdTgaw) / [每日中文课 HSK5 듣기정강](https://www.youtube.com/watch?v=Tz7YLJ_gsuk) / [Read Pindu HSK 3.0 독해 100편](https://www.youtube.com/playlist?list=PLST4zr8ls88o)

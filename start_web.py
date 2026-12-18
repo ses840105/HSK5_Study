@@ -15,6 +15,10 @@ import json
 import urllib.parse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from backend.api_server import dispatch_api
 
 def sync_vocab_bundle():
     """vocab/*.json, ielts/*.json, jlpt/*.json 파일들을 vocab_data.js 로 번들링하여 file:// 직접 열기 완벽 지원"""
@@ -115,80 +119,33 @@ class CustomHTTPHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        # REST API: /api/study/items?subject=hsk&mode=vocab&diff=all
-        if path == "/api/study/items":
-            subject = query.get("subject", ["hsk"])[0].lower()
-            mode = query.get("mode", ["vocab"])[0].lower()
-            diff = query.get("diff", ["all"])[0]
-
-            vocab_dir = os.path.join(BASE_DIR, "vocab" if subject == "hsk" else "ielts")
-            mapping = {
-                "hsk": {
-                    "vocab": "hsk5_core_vocabulary.json",
-                    "colloc": "hsk5_collocations.json",
-                    "chengyu": "hsk5_chengyu.json",
-                    "cloze": "hsk5_cloze.json",
-                    "grammar": "hsk5_grammar.json",
-                    "listening": "hsk5_listening.json",
-                    "dictation": "hsk5_dictation.json",
-                    "reading": "hsk5_reading.json",
-                    "ox": "hsk5_ox.json"
-                },
-                "ielts": {
-                    "vocab": "ielts_vocab.json",
-                    "listening": "ielts_listening.json",
-                    "idioms": "ielts_idioms.json",
-                    "cloze": "ielts_cloze.json",
-                    "grammar": "ielts_grammar.json",
-                    "dictation": "ielts_dictation.json",
-                    "reading": "ielts_reading.json",
-                    "ox": "ielts_ox.json"
-                }
-            }
-
-            sub_map = mapping.get(subject, mapping["hsk"])
-            fname = sub_map.get(mode, sub_map.get("vocab"))
-            fpath = os.path.join(vocab_dir, fname)
-
-            items = []
-            if os.path.exists(fpath):
-                try:
-                    with open(fpath, "r", encoding="utf-8") as f:
-                        items = json.load(f)
-                except Exception as e:
-                    return self.send_json({"error": str(e)}, status=500)
-
-            if diff and diff != "all":
-                items = [it for it in items if it.get("difficulty") == diff]
-
-            return self.send_json({
-                "subject": subject,
-                "mode": mode,
-                "diff": diff,
-                "count": len(items),
-                "items": items
-            })
-
-        elif path == "/api/study/stats":
-            bundle = {"hsk": {}, "ielts": {}}
-            try:
-                with open(os.path.join(BASE_DIR, "vocab", "hsk5_core_vocabulary.json"), "r", encoding="utf-8") as f:
-                    bundle["hsk"]["vocab"] = len(json.load(f))
-                with open(os.path.join(BASE_DIR, "vocab", "hsk5_chengyu.json"), "r", encoding="utf-8") as f:
-                    bundle["hsk"]["chengyu"] = len(json.load(f))
-                with open(os.path.join(BASE_DIR, "vocab", "hsk5_grammar.json"), "r", encoding="utf-8") as f:
-                    bundle["hsk"]["grammar"] = len(json.load(f))
-                with open(os.path.join(BASE_DIR, "ielts", "ielts_vocab.json"), "r", encoding="utf-8") as f:
-                    bundle["ielts"]["vocab"] = len(json.load(f))
-                with open(os.path.join(BASE_DIR, "ielts", "ielts_idioms.json"), "r", encoding="utf-8") as f:
-                    bundle["ielts"]["idioms"] = len(json.load(f))
-                with open(os.path.join(BASE_DIR, "ielts", "ielts_grammar.json"), "r", encoding="utf-8") as f:
-                    bundle["ielts"]["grammar"] = len(json.load(f))
-            except Exception:
-                pass
-            return self.send_json(bundle)
+        if path.startswith("/api/"):
+            status, data = dispatch_api("GET", path, query, None)
+            return self.send_json(data, status=status)
 
         return super().do_GET()
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        query = urllib.parse.parse_qs(parsed.query)
+
+        if not path.startswith("/api/"):
+            return self.send_json({"ok": False, "error": f"POST not supported for {path}"}, status=404)
+
+        try:
+            content_length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError:
+            return self.send_json({"ok": False, "error": "Invalid Content-Length header"}, status=400)
+
+        raw_body = self.rfile.read(content_length) if content_length > 0 else b"{}"
+        try:
+            body = json.loads(raw_body.decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return self.send_json({"ok": False, "error": f"Invalid JSON payload: {exc}"}, status=400)
+
+        status, data = dispatch_api("POST", path, query, body)
+        return self.send_json(data, status=status)
 
 def main():
     sync_vocab_bundle()

@@ -1,6 +1,6 @@
 # HSK5_Study Project - Sub-Agent Roles & Architecture (with Team Manager)
 
-본 문서는 **HSK5_Study** (`/Users/essim/Desktop/HSK5_Study`, GitHub: [https://github.com/ses840105/HSK5_Study](https://github.com/ses840105/HSK5_Study), Live Web: [https://ses840105.github.io/HSK5_Study/](https://ses840105.github.io/HSK5_Study/))의 5대 전문 서브 에이전트 체계와 **Team Manager (프로젝트 팀장)** 중심의 자율 오케스트레이션 아키텍처 및 협업 프로토콜을 정의합니다.
+본 문서는 **HSK5_Study** (`/Users/essim/private/03.HSK5_Study`, GitHub: [https://github.com/ses840105/HSK5_Study](https://github.com/ses840105/HSK5_Study), Live Web: [https://ses840105.github.io/HSK5_Study/](https://ses840105.github.io/HSK5_Study/))의 5대 전문 서브 에이전트 체계와 **Team Manager (프로젝트 팀장)** 중심의 자율 오케스트레이션 아키텍처 및 협업 프로토콜을 정의합니다.
 
 ---
 
@@ -71,9 +71,9 @@
 - **파일/모듈 스코프**:
   - 논리적 스코프: `index.html`, `styles.css`
   - 실제 레포지토리:
-    - `/Users/essim/Desktop/HSK5_Study/index.html`
-    - `/Users/essim/Desktop/HSK5_Study/style.css`
-    - `/Users/essim/Desktop/HSK5_Study/app.js` (UI 렌더링 함수 및 `I18N = { ko, zh, en }` 사전 영역)
+    - `/Users/essim/private/03.HSK5_Study/index.html`
+    - `/Users/essim/private/03.HSK5_Study/style.css`
+    - `/Users/essim/private/03.HSK5_Study/app.js` (UI 렌더링 함수 및 `I18N = { ko, zh, en }` 사전 영역)
 
 ---
 
@@ -102,11 +102,11 @@
 - **파일/모듈 스코프**:
   - 논리적 스코프: `js/quiz.js`, `js/srs.js`, `data/questions.json`
   - 실제 레포지토리:
-    - `/Users/essim/Desktop/HSK5_Study/app.js` (퀴즈 상태 전이, SRS 카운터, 8대 모드 출제/채점)
-    - `/Users/essim/Desktop/HSK5_Study/vocab_data.js`
-    - `/Users/essim/Desktop/HSK5_Study/build_data.js`
-    - `/Users/essim/Desktop/HSK5_Study/vocab/*.json`
-    - `/Users/essim/Desktop/HSK5_Study/ielts/*.json`
+    - `/Users/essim/private/03.HSK5_Study/app.js` (퀴즈 상태 전이, SRS 카운터, 8대 모드 출제/채점)
+    - `/Users/essim/private/03.HSK5_Study/vocab_data.js`
+    - `/Users/essim/private/03.HSK5_Study/build_data.js`
+    - `/Users/essim/private/03.HSK5_Study/vocab/*.json`
+    - `/Users/essim/private/03.HSK5_Study/ielts/*.json`
 
 ---
 
@@ -132,8 +132,8 @@
 - **파일/모듈 스코프**:
   - 논리적 스코프: `js/audio.js`, `js/voice-recognition.js`
   - 실제 레포지토리:
-    - `/Users/essim/Desktop/HSK5_Study/app.js` (TTS 재생, STT 인식, LCS Diff 알고리즘, 오디오 세션 관리)
-    - `/Users/essim/Desktop/HSK5_Study/index.html` (오디오 재생기, 마이크 버튼, 음성/배속 셀렉트 박스)
+    - `/Users/essim/private/03.HSK5_Study/app.js` (TTS 재생, STT 인식, LCS Diff 알고리즘, 오디오 세션 관리)
+    - `/Users/essim/private/03.HSK5_Study/index.html` (오디오 재생기, 마이크 버튼, 음성/배속 셀렉트 박스)
 
 ---
 
@@ -382,3 +382,36 @@ invoke_subagent(
 2. **프로젝트 파일 생성/수정/삭제 전권 (Project File Authority)**: 프로젝트 매니저(Team Manager)는 프로젝트 하부에 존재하는 모든 파일의 생성/수정/삭제 권한을 보유하며, 물어보지 않고 즉시 수정/생성/삭제합니다.
 3. **알림음 분리**: 서브 에이전트는 내부에서 완료 알림음(`afplay`)을 실행하지 않으며, 모든 검증 및 배포가 완료된 후 최상위 코디네이터가 1회 실행합니다.
 4. **배포 게이트키핑**: `hsk5-qa-validator`의 `ALL PASS` 승인 없이는 어떠한 코드도 `main` 브랜치에 배포되지 않습니다.
+
+---
+
+## 5. Contract-First REST API + Frame/Style/DOM + 2-Gate Validation Architecture (v2.0 Upgrade)
+
+`HSK5_Study`는 [`CONTRACT.md`](file:///Users/essim/private/03.HSK5_Study/CONTRACT.md)를 단일 진실 원천(Single Source of Truth)으로 삼는 **물리적 관심사 분리 풀스택 아키텍처**로 확장되었습니다.
+
+### 5.1 4계층 물리적 디커플링 구조
+1. **Contract Layer (`CONTRACT.md`)**: REST API 명세, 시맨틱 DOM ID, CSS 디자인 토큰, 단방향 상태 전이(`UI = f(State)`), 6-서브에이전트 배타적 파일 소유권을 정의합니다.
+2. **Backend / Business Logic Layer (`backend/`, `start_web.py`)**:
+   - `backend/schemas.py`: 요청/응답 데이터클래스 및 유효성 검증 (`StudyItemsResponse`, `QuizGenerateRequest`, `SrsEvaluateRequest`, `DictationScoreRequest`).
+   - `backend/services.py`: `hsk`·`ielts`·`jlpt` 데이터셋 로딩, 모드별 제한시간(`reading: 300s`, `grammar/cloze: 60s`, 기타 `30s`), SRS 졸업/오답 우선 출제, `ox` 15문항 `["O", "X"]` 고정, 딕테이션 동음이의어/축약형 정규화 및 LCS 채점.
+   - `backend/api_server.py`: 소켓 바인딩 없이 인프로세스로 테스트 가능한 `dispatch_api(method, path, query, body)` 라우터.
+   - `start_web.py`: `/api/*` `GET`/`POST` 요청을 `dispatch_api`에 위임.
+3. **Frame & Style Layer (`index.html`, `frontend/tokens.css`, `frontend/style.css`, `style.css`)**:
+   - `frontend/tokens.css`에 브랜드/시맨틱/다크 표면 CSS 변수 정의 (`style.css` 기본 테마 100% 보존).
+   - `frontend/style.css`에 `.arch-api-badge` 및 `@media (max-width: 480px)` 반응형 규칙 모듈화.
+4. **Frontend UI / Store / API Layer (`frontend/store.js`, `frontend/api.js`, `frontend/ui.js`, `app.js`)**:
+   - `frontend/store.js`: `HSKStore` / `hskStore` 단방향 상태 스토어 (`SET_SUBJECT`, `SET_LEVEL`, `SET_UI_LANG`, `SET_NAV_MODE`, `SET_QUIZ_CONFIG`, `SET_API_MODE`, `SET_SRS_SUMMARY`, `SET_TIMER`).
+   - `frontend/api.js`: HTTP REST(`/api/*`) 우선 호출 + GitHub Pages/`file://`/Node VM 환경 투명 정적 폴백(`window.APP_DATA`).
+   - `frontend/ui.js`: `HSKDomUI.bindStoreToDom`을 통한 `body[data-subject]`, `body[data-ui-lang]`, `body[data-api-mode]` 동기화.
+
+### 5.2 6-서브에이전트 배타적 파일 소유권 (`_agents/agents/*.md`)
+- `lead-architect.md` ➔ `CONTRACT.md`, `AGENTS.md`, `_agents/rules/*`, `.agents/rules/*`, `_agents/agents/*.md`
+- `backend-logic-agent.md` ➔ `backend/*`, `start_web.py`, `build_data.js`, `vocab/*.json`, `ielts/*.json`, `jlpt/*.json`
+- `frame-html-agent.md` ➔ `index.html`
+- `style-design-agent.md` ➔ `frontend/tokens.css`, `frontend/style.css`, `style.css`
+- `frontend-dom-agent.md` ➔ `frontend/store.js`, `frontend/api.js`, `frontend/ui.js`, `app.js`, `auth.js`, `vocab_data.js`
+- `validation-qa-agent.md` ➔ `tests/validate_architecture.py`, `scripts/validate_local.js`, `scripts/smoke_test_live.js`
+
+### 5.3 2-Gate Validation Protocol
+- **Gate 1 & Gate 2**: `python3 /Users/essim/private/03.HSK5_Study/tests/validate_architecture.py` (소켓 바인딩 없이 REST API, 비즈니스 로직, DOM/CSS 토큰, 소유권 비충돌, Node Store/API/UI 검증).
+- **VM & Local Regression Gate**: `node /Users/essim/private/03.HSK5_Study/scripts/validate_local.js` (`🎉 [PASS] HSK5_Study Local Stable` 필수).

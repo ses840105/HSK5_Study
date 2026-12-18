@@ -3689,12 +3689,16 @@ body.theme-jlpt {
     font-size: 0.78rem;
   }
   .main-mode-nav {
-    padding: 10px 14px 0;
-    gap: 6px;
+    padding: 4px;
+    gap: 4px;
   }
   .main-mode-tab {
-    padding: 10px 8px;
-    font-size: 0.88rem;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+  .resources-grid {
+    grid-template-columns: 1fr;
   }
   .study-category-nav {
     flex-direction: column;

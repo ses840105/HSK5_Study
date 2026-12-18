@@ -2,29 +2,55 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#c92a2a" id="meta-theme-color">
+  <meta name="description" content="HSK 1~9급, IELTS 영어, JLPT N5~N1 스마트 플래시카드·듣기·독해·말하기 딕테이션·SRS 반복 학습 웹앱">
   <title>🌐 다국어 마스터 퀴즈 (🇨🇳 HSK & 🇬🇧 IELTS & 🇯🇵 JLPT)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c92a2a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,sans-serif' font-size='28' font-weight='800' fill='%23fff'%3E文%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/index.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('hsk5_theme');
+        if (saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="frontend/tokens.css">
+  <link rel="stylesheet" href="frontend/style.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frontend/studio-v3.css?v=3.3">
 </head>
 <body>
 
   <!-- Auth Container -->
   <div id="auth-container" class="auth-wrapper">
     <div class="auth-card">
+      <div class="auth-brand-row">
+        <span class="auth-brand-pill">🇨🇳 HSK 3.0</span>
+        <span class="auth-brand-pill">🇬🇧 IELTS</span>
+        <span class="auth-brand-pill">🇯🇵 JLPT</span>
+      </div>
       <div class="auth-header">
         <h2 id="auth-title">👋 환영합니다!</h2>
-        <p id="auth-desc">계속하려면 로그인하세요.</p>
+        <p id="auth-desc">계속하려면 로그인하거나 게스트로 바로 시작하세요.</p>
       </div>
       <div id="login-section">
-        <input type="text" id="auth-id" placeholder="아이디" class="auth-input">
-        <input type="password" id="auth-pw" placeholder="비밀번호" class="auth-input">
+        <input type="text" id="auth-id" placeholder="아이디" class="auth-input" autocomplete="username">
+        <input type="password" id="auth-pw" placeholder="비밀번호" class="auth-input" autocomplete="current-password">
         <button id="login-btn" class="action-btn w-100">로그인</button>
+        <div class="auth-divider"><span>또는</span></div>
+        <button type="button" id="guest-start-btn" class="guest-start-btn w-100">⚡ 로그인 없이 바로 시작하기</button>
         <p class="auth-switch"><span id="auth-no-acc-text">계정이 없으신가요? </span><span id="go-signup">회원가입</span></p>
       </div>
       <div id="signup-section" style="display: none;">
-        <input type="text" id="signup-id" placeholder="새 아이디" class="auth-input">
-        <input type="password" id="signup-pw" placeholder="비밀번호" class="auth-input">
-        <input type="password" id="signup-pw-confirm" placeholder="비밀번호 확인" class="auth-input">
+        <input type="text" id="signup-id" placeholder="새 아이디" class="auth-input" autocomplete="username">
+        <input type="password" id="signup-pw" placeholder="비밀번호" class="auth-input" autocomplete="new-password">
+        <input type="password" id="signup-pw-confirm" placeholder="비밀번호 확인" class="auth-input" autocomplete="new-password">
         <button id="signup-btn" class="action-btn w-100" style="background: var(--success);">회원가입</button>
         <p class="auth-switch"><span id="auth-have-acc-text">이미 계정이 있으신가요? </span><span id="go-login">로그인</span></p>
       </div>
@@ -35,9 +61,17 @@
     <!-- 헤더 -->
     <header class="app-header">
       <div class="header-left">
-        <div class="title-wrap">
-          <span id="logo-badge" class="logo-badge">HSK 5</span>
-          <h1 id="app-title">HSK 5급 스마트 퀴즈</h1>
+        <div class="header-top-row">
+          <div class="title-wrap">
+            <span id="logo-badge" class="logo-badge">HSK 5</span>
+            <h1 id="app-title">HSK 5급 스마트 퀴즈</h1>
+          </div>
+          <div class="header-quick-icons">
+            <button type="button" id="theme-toggle-btn" class="icon-pill-btn" title="다크 / 라이트 모드 전환" aria-label="테마 전환">🌙</button>
+            <button type="button" id="mobile-settings-btn" class="icon-pill-btn mobile-only-btn" title="음성 · 언어 · 기록 설정" aria-label="설정 열기" aria-expanded="false">
+              <span>🎛️</span><span class="mobile-settings-label">설정</span>
+            </button>
+          </div>
         </div>
         <!-- 과목 전환 스위처 탭 -->
         <div class="lang-switcher">
@@ -52,7 +86,7 @@
           </button>
         </div>
       </div>
-      <div class="header-right">
+      <div class="header-right" id="header-right-drawer">
         <!-- 음성 설정 그룹 -->
         <div class="header-tool-cluster audio-cluster">
           <!-- TTS 자동 재생 토글 -->
@@ -148,7 +182,7 @@
       </div>
     </div>
 
-    <!-- 상단 대분류 모드 탭 (학습 모드 / 퀴즈 모드) -->
+    <!-- 상단 대분류 모드 탭 (학습 모드 / 퀴즈 모드 / 추천 유튜브 강의) -->
     <nav class="main-mode-nav" id="main-mode-nav">
       <button id="nav-mode-study" class="main-mode-tab" data-nav-mode="study">
         <span class="nav-icon">📖</span> <span id="nav-mode-study-text">공부 모드 (카드 세트)</span>
@@ -156,41 +190,46 @@
       <button id="nav-mode-quiz" class="main-mode-tab active" data-nav-mode="quiz">
         <span class="nav-icon">📝</span> <span id="nav-mode-quiz-text">실전 퀴즈 모드</span>
       </button>
+      <button id="nav-mode-resources" class="main-mode-tab" data-nav-mode="resources">
+        <span class="nav-icon">🎬</span> <span id="nav-mode-resources-text">추천 강의 (유튜브)</span>
+      </button>
     </nav>
 
     <!-- 1. 설정 / 메뉴 화면 -->
     <section id="setup-view" class="view-section active">
-      <div id="intro-card" class="intro-card">
-        <h2 id="intro-title">실전 HSK 5급 학습 모드를 선택하세요</h2>
-        <p id="intro-desc">어휘 암기, 사자성어 문맥 완성, 독해 1부분 搭配 배합, 필수 문법, 그리고 실전 듣기(听力)까지 원어민 음성으로 정복하세요.</p>
-      </div>
-
-      <!-- 스마트 반복 학습 (SRS) 진도 현황 카드 -->
-      <div class="srs-status-card">
-        <div class="srs-header">
-          <div class="srs-title-wrap">
-            <span class="srs-icon">🧠</span>
-            <div>
-              <div class="srs-title" id="srs-title">스마트 반복 학습 (SRS) 현황</div>
-              <div class="srs-subtitle" id="srs-subtitle">맞춘 문제는 자동 졸업(출제 제외), 틀린 문제는 맞출 때까지 다음 시도에 반복 출제됩니다.</div>
-            </div>
-          </div>
-          <button id="reset-progress-btn" class="text-btn srs-reset-btn" title="현재 과목의 마스터 및 오답 기록을 초기화합니다">
-            🔄 진도 초기화
-          </button>
+      <div class="setup-hero-grid">
+        <div id="intro-card" class="intro-card">
+          <h2 id="intro-title">실전 HSK 5급 학습 모드를 선택하세요</h2>
+          <p id="intro-desc">어휘 암기, 사자성어 문맥 완성, 독해 1부분 搭配 배합, 필수 문법, 그리고 실전 듣기(听力)까지 원어민 음성으로 정복하세요.</p>
         </div>
-        <div class="srs-stats-grid">
-          <div class="srs-stat-box green">
-            <div class="srs-stat-num" id="srs-mastered-count">0</div>
-            <div class="srs-stat-label" id="srs-mastered-label">🎓 마스터 (맞춘 문제)</div>
+
+        <!-- 스마트 반복 학습 (SRS) 진도 현황 카드 -->
+        <div class="srs-status-card">
+          <div class="srs-header">
+            <div class="srs-title-wrap">
+              <span class="srs-icon">🧠</span>
+              <div>
+                <div class="srs-title" id="srs-title">스마트 반복 학습 (SRS) 현황</div>
+                <div class="srs-subtitle" id="srs-subtitle">맞춘 문제는 자동 졸업(출제 제외), 틀린 문제는 맞출 때까지 다음 시도에 반복 출제됩니다.</div>
+              </div>
+            </div>
+            <button id="reset-progress-btn" class="text-btn srs-reset-btn" title="현재 과목의 마스터 및 오답 기록을 초기화합니다">
+              🔄 진도 초기화
+            </button>
           </div>
-          <div class="srs-stat-box red">
-            <div class="srs-stat-num" id="srs-review-count">0</div>
-            <div class="srs-stat-label" id="srs-review-label">🔁 복습 대기 (틀린 문제)</div>
-          </div>
-          <div class="srs-stat-box gray">
-            <div class="srs-stat-num" id="srs-new-count">0</div>
-            <div class="srs-stat-label" id="srs-new-label">⏳ 미도전 문제</div>
+          <div class="srs-stats-grid">
+            <div class="srs-stat-box green">
+              <div class="srs-stat-num" id="srs-mastered-count">0</div>
+              <div class="srs-stat-label" id="srs-mastered-label">🎓 마스터 (맞춘 문제)</div>
+            </div>
+            <div class="srs-stat-box red">
+              <div class="srs-stat-num" id="srs-review-count">0</div>
+              <div class="srs-stat-label" id="srs-review-label">🔁 복습 대기 (틀린 문제)</div>
+            </div>
+            <div class="srs-stat-box gray">
+              <div class="srs-stat-num" id="srs-new-count">0</div>
+              <div class="srs-stat-label" id="srs-new-label">⏳ 미도전 문제</div>
+            </div>
           </div>
         </div>
       </div>
@@ -578,6 +617,7 @@
 
         <div class="result-actions">
           <button id="retry-btn" class="primary-btn">다시 풀기 🔄</button>
+          <button id="result-resources-btn" class="secondary-btn">🎬 추천 유튜브 복습</button>
           <button id="view-history-btn" class="secondary-btn">📜 학습 기록 보기</button>
           <button id="home-btn" class="secondary-btn">메인 메뉴 🏠</button>
         </div>
@@ -709,6 +749,106 @@
         <button id="bridge-start-quiz-btn" class="bridge-btn">
           <span id="bridge-btn-text">이 모드로 퀴즈 풀기</span> ➔
         </button>
+      </div>
+    </section>
+
+    <!-- 5. 추천 유튜브 강의 & 학습 자료 화면 -->
+    <section id="resources-view" class="view-section">
+      <div class="resources-hero-card">
+        <div class="resources-hero-top">
+          <div>
+            <h2 id="resources-hero-title">🎬 HSK 5급 추천 유튜브 강의 · 학습 자료</h2>
+            <p id="resources-hero-desc">HSK 3.0 최신 개편 분석·모의고사부터 단어 반복, 듣기·독해·쓰기 템플릿, 원어민 채널까지 검증된 유튜브 자료만 모았습니다.</p>
+          </div>
+          <span id="resources-count-badge" class="resources-count-badge">총 42개 자료</span>
+        </div>
+
+        <!-- HSK 3.0 개편 핵심 안내 배너 (HSK 과목에서 표시) -->
+        <div id="resources-hsk30-banner" class="resources-hsk30-banner">
+          <span class="hsk30-pill">NEW HSK 3.0</span>
+          <span id="resources-hsk30-banner-text">2026년 12월 13일 전면 시행 반영 — 누적 어휘 3,600개 · 72문항(110분) · 독해 순서배열 신유형 · 쓰기 71~72번(4컷 그림 100자 + 주제 200자) · HSKK 고급 연계 대비</span>
+        </div>
+      </div>
+
+      <!-- 카테고리 필터 및 키워드 검색 바 -->
+      <div class="resources-toolbar">
+        <div class="resources-cat-nav" id="resources-cat-nav" role="tablist" aria-label="강의 카테고리">
+          <button type="button" class="resources-cat-btn active" data-res-cat="all" id="res-cat-all">✨ 전체</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="hsk30" id="res-cat-hsk30">🔥 HSK 3.0 개편·모의</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="vocab" id="res-cat-vocab">📚 단어 반복</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="listening" id="res-cat-listening">🎧 듣기</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="reading" id="res-cat-reading">📖 독해·어법</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="writing" id="res-cat-writing">✍️ 쓰기·템플릿</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="hskk" id="res-cat-hskk">🗣️ HSKK 말하기</button>
+          <button type="button" class="resources-cat-btn" data-res-cat="global" id="res-cat-global">🌍 원어민 채널</button>
+        </div>
+
+        <div class="resources-search-wrap">
+          <span class="resources-search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="resources-search-input" class="resources-search-input" placeholder="채널명, 영역, 키워드 검색 (예: 해커스, 3.0, 템플릿, Mandarin)...">
+        </div>
+      </div>
+
+      <!-- 유튜브 자료 카드 그리드 -->
+      <div id="resources-grid" class="resources-grid">
+        <!-- JS에서 동적 렌더링 -->
+      </div>
+
+      <div id="resources-empty" class="resources-empty hidden">
+        <span id="resources-empty-text">검색 조건에 맞는 추천 강의가 없습니다. 다른 키워드나 카테고리를 선택해 보세요.</span>
+      </div>
+
+      <!-- 추천 4주 독학 루틴 카드 (HSK 과목 표시) -->
+      <div id="resources-routine-card" class="resources-routine-card">
+        <div class="routine-header">
+          <span class="routine-icon">🗓️</span>
+          <div>
+            <div class="routine-title" id="resources-routine-title">추천 유튜브 4주 독학 루틴 (하루 60~90분)</div>
+            <div class="routine-subtitle" id="resources-routine-subtitle">HSK 3.0 신유형 대응 + 기존 명강의 청해·어휘 체력 보강 투트랙</div>
+          </div>
+        </div>
+        <div class="routine-steps-grid" id="resources-routine-steps">
+          <div class="routine-step-box">
+            <div class="routine-step-badge">1일 차 · 40분</div>
+            <div class="routine-step-name">HSK 3.0 구조 파악</div>
+            <div class="routine-step-desc">다락원 3.0 완벽 분석 + 해커스 오민경 총평 시청</div>
+          </div>
+          <div class="routine-step-box">
+            <div class="routine-step-badge">매일 출퇴근 · 30분</div>
+            <div class="routine-step-name">어휘 1.25x 반복 청취</div>
+            <div class="routine-step-desc">시사북스 3.0 단어장 + 해커스 2시간 빈출 반복</div>
+          </div>
+          <div class="routine-step-box">
+            <div class="routine-step-badge">월·수·금 · 40분</div>
+            <div class="routine-step-name">듣기 &amp; 독해 순서배열</div>
+            <div class="routine-step-desc">Read Pindu 3.0 독해 + 효명쌤 3.0 독해·每日中文课</div>
+          </div>
+          <div class="routine-step-box">
+            <div class="routine-step-badge">화·목 · 40분</div>
+            <div class="routine-step-name">쓰기 71·72번 &amp; HSKK</div>
+            <div class="routine-step-desc">효명쌤 3.0 쓰기 + 성룡쌤 만능공식 + IBT 타이핑</div>
+          </div>
+          <div class="routine-step-box">
+            <div class="routine-step-badge">주말 · 2시간</div>
+            <div class="routine-step-name">HSK 3.0 실전 모의</div>
+            <div class="routine-step-desc">공식 샘플 풀 모의고사 + 효명쌤 듣기 모의고사</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 공부 / 퀴즈 모드 연결 브릿지 -->
+      <div class="study-quiz-bridge resources-bridge" id="resources-quiz-bridge">
+        <div class="bridge-info">
+          <span class="bridge-icon">🚀</span>
+          <div>
+            <div class="bridge-title" id="resources-bridge-title">영상으로 핵심을 익히셨나요? 바로 카드 암기나 퀴즈로 점검해 보세요!</div>
+            <div class="bridge-desc" id="resources-bridge-desc">시청한 영역을 플래시카드와 SRS 퀴즈로 복습하면 기억 유지율이 3배 높아집니다.</div>
+          </div>
+        </div>
+        <div class="resources-bridge-actions">
+          <button type="button" id="resources-go-study-btn" class="secondary-btn">📖 공부 모드</button>
+          <button type="button" id="resources-go-quiz-btn" class="bridge-btn">📝 실전 퀴즈 풀기 ➔</button>
+        </div>
       </div>
     </section>
 
@@ -844,6 +984,10 @@
 
   <script src="vocab_data.js"></script>
   <script src="auth.js"></script>
+  <script src="frontend/store.js"></script>
+  <script src="frontend/api.js"></script>
+  <script src="frontend/ui.js"></script>
   <script src="app.js"></script>
+  <script src="frontend/studio-ux.js?v=3.2"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ HSK 5급 중국어와 IELTS(International English Language Testing System) 영�
 ## 📂 프로젝트 폴더 구조
 
 ```text
-/Users/essim/Desktop/HSK5_Study/
+/Users/essim/private/03.HSK5_Study/
 ├── index.html                             # 🌐 다국어 웹 퀴즈 앱 UI (HSK 5급 & IELTS 탭 스위처)
 ├── style.css                              # 🎨 반응형 스타일시트 (HSK 레드 & IELTS 네이비 테마)
 ├── app.js                                 # ⚡ 다국어 퀴즈 엔진 & Web Speech API (zh-CN & en-US)
@@ -38,7 +38,7 @@ HSK 5급 중국어와 IELTS(International English Language Testing System) 영�
 # 바탕화면 HSK5_Study 폴더 내 'index.html'을 마우스로 더블클릭!
 
 # 방법 B: 파이썬 런처 실행 (터미널)
-cd /Users/essim/Desktop/HSK5_Study
+cd /Users/essim/private/03.HSK5_Study
 python3 start_web.py
 ```
 
@@ -61,7 +61,7 @@ python3 start_web.py
 ## 💻 2. 터미널 올인원 퀴즈 프로그램 사용법 (CLI)
 
 ```bash
-cd /Users/essim/Desktop/HSK5_Study
+cd /Users/essim/private/03.HSK5_Study
 
 # 1. 인터랙티브 대화형 메뉴 실행 (언어 ➔ SRS 현황 ➔ 모드 ➔ 난이도 ➔ 문제 수 선택)
 python3 quiz_cli.py

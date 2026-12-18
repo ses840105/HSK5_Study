@@ -134,6 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const quizView = document.getElementById("quiz-view");
   const resultView = document.getElementById("result-view");
   const studyView = document.getElementById("study-view");
+  const resourcesView = document.getElementById("resources-view");
 
   // 공부 모드 관련 DOM 캐싱
   const mainModeNav = document.getElementById("main-mode-nav");
@@ -150,8 +151,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const navModeStudy = document.getElementById("nav-mode-study");
   const navModeQuiz = document.getElementById("nav-mode-quiz");
+  const navModeResources = document.getElementById("nav-mode-resources");
   const navModeStudyText = document.getElementById("nav-mode-study-text");
   const navModeQuizText = document.getElementById("nav-mode-quiz-text");
+  const navModeResourcesText = document.getElementById("nav-mode-resources-text");
+  const resultResourcesBtn = document.getElementById("result-resources-btn");
+
+  // 추천 유튜브 강의 화면 DOM 캐싱
+  const resourcesHeroTitle = document.getElementById("resources-hero-title");
+  const resourcesHeroDesc = document.getElementById("resources-hero-desc");
+  const resourcesCountBadge = document.getElementById("resources-count-badge");
+  const resourcesHsk30Banner = document.getElementById("resources-hsk30-banner");
+  const resourcesHsk30BannerText = document.getElementById("resources-hsk30-banner-text");
+  const resourcesCatNav = document.getElementById("resources-cat-nav");
+  const resourcesCatBtns = document.querySelectorAll(".resources-cat-btn");
+  const resourcesSearchInput = document.getElementById("resources-search-input");
+  const resourcesGrid = document.getElementById("resources-grid");
+  const resourcesEmpty = document.getElementById("resources-empty");
+  const resourcesEmptyText = document.getElementById("resources-empty-text");
+  const resourcesRoutineCard = document.getElementById("resources-routine-card");
+  const resourcesRoutineTitle = document.getElementById("resources-routine-title");
+  const resourcesRoutineSubtitle = document.getElementById("resources-routine-subtitle");
+  const resourcesBridgeTitle = document.getElementById("resources-bridge-title");
+  const resourcesBridgeDesc = document.getElementById("resources-bridge-desc");
+  const resourcesGoStudyBtn = document.getElementById("resources-go-study-btn");
+  const resourcesGoQuizBtn = document.getElementById("resources-go-quiz-btn");
+  let activeResourceCategory = "all";
+  let resourceSearchQuery = "";
 
   const studyCatVocab = document.getElementById("study-cat-vocab");
   const studyCatGrammar = document.getElementById("study-cat-grammar");
@@ -552,6 +578,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       navModeStudy: "공부 모드 (카드 세트)",
       navModeQuiz: "실전 퀴즈 모드",
+      navModeResources: "추천 강의 (유튜브)",
+      resultResourcesBtn: "🎬 추천 유튜브 복습",
+      resHeroTitleHsk: "🎬 HSK {lv} 추천 유튜브 강의 · 학습 자료",
+      resHeroDescHsk: "HSK 3.0 최신 개편 분석·모의고사부터 단어 반복, 듣기·독해·쓰기 템플릿, 원어민 채널까지 검증된 유튜브 자료만 모았습니다.",
+      resHeroTitleIelts: "🎬 IELTS 추천 유튜브 강의 바로가기",
+      resHeroDescIelts: "IELTS Band 7.0+ 목표 학습자를 위한 영역별(Listening·Reading·Writing·Speaking) 핵심 유튜브 검색 바로가기입니다.",
+      resHeroTitleJlpt: "🎬 JLPT {lv} 추천 유튜브 강의 바로가기",
+      resHeroDescJlpt: "JLPT {lv} 합격을 위한 문법·청해·독해·단어 영역별 유튜브 강의 검색 바로가기입니다.",
+      resHsk30Banner: "2026년 12월 13일 전면 시행 반영 — 누적 어휘 3,600개 · 72문항(110분) · 독해 순서배열 신유형 · 쓰기 71~72번(4컷 그림 100자 + 주제 200자) · HSKK 고급 연계 대비",
+      resSearchPlaceholder: "채널명, 영역, 키워드 검색 (예: 해커스, 3.0, 템플릿, Mandarin)...",
+      resEmptyText: "검색 조건에 맞는 추천 강의가 없습니다. 다른 키워드나 카테고리를 선택해 보세요.",
+      resCountLabel: "총 {n}개 자료",
+      resWatchBtn: "▶ YouTube에서 보기 ↗",
+      resPlaylistBtn: "📑 재생목록 전체 보기 ↗",
+      resSearchBtn: "🔍 YouTube에서 바로 검색 ↗",
+      resRoutineTitle: "추천 유튜브 4주 독학 루틴 (하루 60~90분)",
+      resRoutineSubtitle: "HSK 3.0 신유형 대응 + 기존 명강의 청해·어휘 체력 보강 투트랙",
+      resBridgeTitle: "영상으로 핵심을 익히셨나요? 바로 카드 암기나 퀴즈로 점검해 보세요!",
+      resBridgeDesc: "시청한 영역을 플래시카드와 SRS 퀴즈로 복습하면 기억 유지율이 3배 높아집니다.",
+      resGoStudyBtn: "📖 공부 모드",
+      resGoQuizBtn: "📝 실전 퀴즈 풀기 ➔",
+      resCatAll: "✨ 전체",
+      resCatHsk30: "🔥 HSK 3.0 개편·모의",
+      resCatVocab: "📚 단어 반복",
+      resCatListening: "🎧 듣기",
+      resCatReading: "📖 독해·어법",
+      resCatWriting: "✍️ 쓰기·템플릿",
+      resCatHskk: "🗣️ HSKK 말하기",
+      resCatGlobal: "🌍 원어민 채널",
       studyCatVocab: "필수 어휘",
       studyCatGrammar: "핵심 문법 & 구문",
       studyCatListening: "실전 듣기 (听力)",
@@ -794,6 +849,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       navModeStudy: "学习模式 (单词卡片)",
       navModeQuiz: "实战测验模式",
+      navModeResources: "推荐视频 (YouTube)",
+      resultResourcesBtn: "🎬 推荐视频复习",
+      resHeroTitleHsk: "🎬 HSK {lv} 精选 YouTube 教学视频与资料",
+      resHeroDescHsk: "涵盖 HSK 3.0 最新改革解析与模拟题、高频词汇循环听、听力/阅读/写作模板及母语频道，所有链接均已实时核验。",
+      resHeroTitleIelts: "🎬 IELTS 精选 YouTube 学习频道入口",
+      resHeroDescIelts: "针对雅思 7.0+ 听、说、读、写各模块的一键 YouTube 优质课程检索入口。",
+      resHeroTitleJlpt: "🎬 JLPT {lv} 精选 YouTube 备考入口",
+      resHeroDescJlpt: "针对 JLPT {lv} 语法、听解、读解、词汇模块的 YouTube 课程检索入口。",
+      resHsk30Banner: "2026年12月13日全面实施 — 累计词汇 3,600词 · 72题(110分钟) · 阅读排序新题型 · 写作71~72题(四格图100字+话题200字) · 联动HSKK高级",
+      resSearchPlaceholder: "搜索频道、模块或关键词 (如: 3.0, 听力, 模板, Mandarin)...",
+      resEmptyText: "未找到匹配的推荐视频，请尝试其他关键词或分类。",
+      resCountLabel: "共 {n} 个资源",
+      resWatchBtn: "▶ 在 YouTube 观看 ↗",
+      resPlaylistBtn: "📑 查看完整播放列表 ↗",
+      resSearchBtn: "🔍 前往 YouTube 搜索 ↗",
+      resRoutineTitle: "推荐 4 周 YouTube 自学计划 (每日 60~90 分钟)",
+      resRoutineSubtitle: "HSK 3.0 新题型冲刺 + 经典高播放课程双轨提分",
+      resBridgeTitle: "看完视频掌握要点了吗？立即用词卡或测验检验成效！",
+      resBridgeDesc: "结合闪卡与 SRS 智能间隔重复测验，记忆留存率提升 3 倍。",
+      resGoStudyBtn: "📖 学习模式",
+      resGoQuizBtn: "📝 立即开始测验 ➔",
+      resCatAll: "✨ 全部",
+      resCatHsk30: "🔥 HSK 3.0 改革·模拟",
+      resCatVocab: "📚 词汇循环",
+      resCatListening: "🎧 听力",
+      resCatReading: "📖 阅读·语法",
+      resCatWriting: "✍️ 写作·模板",
+      resCatHskk: "🗣️ HSKK 口语",
+      resCatGlobal: "🌍 母语精选",
       studyCatVocab: "核心词汇",
       studyCatGrammar: "核心语法与句型",
       studyCatListening: "实战听力 (听力)",
@@ -1036,6 +1120,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       navModeStudy: "Study Mode (Flashcards)",
       navModeQuiz: "Quiz Mode (Practice)",
+      navModeResources: "Video Lessons (YouTube)",
+      resultResourcesBtn: "🎬 Review on YouTube",
+      resHeroTitleHsk: "🎬 HSK {lv} Curated YouTube Study Resources",
+      resHeroDescHsk: "Verified YouTube lessons covering HSK 3.0 exam updates & full mocks, vocabulary loops, listening/reading/writing templates, and native channels.",
+      resHeroTitleIelts: "🎬 IELTS YouTube Study Shortcuts",
+      resHeroDescIelts: "Curated YouTube quick searches for Band 7.0+ Listening, Reading, Writing, and Speaking preparation.",
+      resHeroTitleJlpt: "🎬 JLPT {lv} YouTube Study Shortcuts",
+      resHeroDescJlpt: "Curated YouTube quick searches for JLPT {lv} grammar, listening, reading, and vocabulary practice.",
+      resHsk30Banner: "HSK 3.0 Live (Dec 13, 2026) — 3,600 cumulative words · 72 items (110 min) · Reading paragraph ordering · Writing Q71 (4-panel 100 chars) + Q72 (200-char essay) · HSKK Advanced",
+      resSearchPlaceholder: "Search channel, topic, or keyword (e.g., 3.0, Mandarin, template)...",
+      resEmptyText: "No matching resources found. Try another keyword or category.",
+      resCountLabel: "{n} Resources",
+      resWatchBtn: "▶ Watch on YouTube ↗",
+      resPlaylistBtn: "📑 Open Full Playlist ↗",
+      resSearchBtn: "🔍 Search on YouTube ↗",
+      resRoutineTitle: "Recommended 4-Week YouTube Routine (60–90 min/day)",
+      resRoutineSubtitle: "Dual-track: HSK 3.0 new formats + proven high-view fluency courses",
+      resBridgeTitle: "Finished watching? Lock it in with flashcards or SRS quizzes!",
+      resBridgeDesc: "Reviewing immediately with spaced repetition boosts retention by 3x.",
+      resGoStudyBtn: "📖 Flashcards",
+      resGoQuizBtn: "📝 Start Quiz ➔",
+      resCatAll: "✨ All",
+      resCatHsk30: "🔥 HSK 3.0 & Mocks",
+      resCatVocab: "📚 Vocab Loops",
+      resCatListening: "🎧 Listening",
+      resCatReading: "📖 Reading & Grammar",
+      resCatWriting: "✍️ Writing Templates",
+      resCatHskk: "🗣️ HSKK Speaking",
+      resCatGlobal: "🌍 Native Channels",
       studyCatVocab: "Vocabulary",
       studyCatGrammar: "Core Grammar & Patterns",
       studyCatListening: "Listening (听力)",
@@ -1273,6 +1386,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       navModeStudy: "学習モード (単語カード)",
       navModeQuiz: "実践クイズモード",
+      navModeResources: "おすすめ動画 (YouTube)",
+      resultResourcesBtn: "🎬 動画で復習",
+      resHeroTitleHsk: "🎬 HSK {lv} おすすめ YouTube 講義・学習教材",
+      resHeroDescHsk: "HSK 3.0 最新改訂の解説・模擬試験から単語リスニング、読解・作文テンプレート、ネイティブ動画まで検証済みリンクを厳選しました。",
+      resHeroTitleIelts: "🎬 IELTS おすすめ YouTube 学習ショートカット",
+      resHeroDescIelts: "IELTS Band 7.0+ 向けのリスニング・リーディング・ライティング・スピーキング動画検索リンクです。",
+      resHeroTitleJlpt: "🎬 JLPT {lv} おすすめ YouTube 学習ショートカット",
+      resHeroDescJlpt: "JLPT {lv} 合格に向けた文法・聴解・読解・語彙の動画検索リンクです。",
+      resHsk30Banner: "2026年12月13日 HSK 3.0 全面施行対応 — 累計語彙 3,600語 · 72問(110分) · 読解段落並べ替え · 作文71~72番(4コマ100字+テーマ200字) · HSKK高級連携",
+      resSearchPlaceholder: "チャンネル名やキーワードで検索 (例: 3.0, Mandarin, テンプレート)...",
+      resEmptyText: "条件に合うおすすめ動画がありません。別のキーワードやカテゴリをお試しください。",
+      resCountLabel: "全 {n} 件",
+      resWatchBtn: "▶ YouTubeで見る ↗",
+      resPlaylistBtn: "📑 再生リストを見る ↗",
+      resSearchBtn: "🔍 YouTubeで検索 ↗",
+      resRoutineTitle: "おすすめ 4週間 YouTube 独学ルーティン (1日 60〜90分)",
+      resRoutineSubtitle: "HSK 3.0 新形式対策 ＋ 定番人気講義による聴解・語彙強化",
+      resBridgeTitle: "動画でポイントを押さえたら、カード学習やクイズで定着させましょう！",
+      resBridgeDesc: "視聴直後にフラッシュカードとSRSクイズで復習すると記憶定着率が3倍になります。",
+      resGoStudyBtn: "📖 学習モード",
+      resGoQuizBtn: "📝 実践クイズへ ➔",
+      resCatAll: "✨ すべて",
+      resCatHsk30: "🔥 HSK 3.0 対策・模試",
+      resCatVocab: "📚 単語聞き流し",
+      resCatListening: "🎧 リスニング",
+      resCatReading: "📖 読解・文法",
+      resCatWriting: "✍️ 作文・テンプレ",
+      resCatHskk: "🗣️ HSKK 会話",
+      resCatGlobal: "🌍 ネイティブ講座",
       studyCatVocab: "必須語彙",
       studyCatGrammar: "核心文法＆文型",
       studyCatListening: "実践聴解 (リスニング)",
@@ -1569,6 +1711,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // 5. 모드, 문항수, 난이도 선택 섹션 타이틀 및 버튼들
     if (navModeStudyText) navModeStudyText.textContent = t.navModeStudy;
     if (navModeQuizText) navModeQuizText.textContent = t.navModeQuiz;
+    if (navModeResourcesText && t.navModeResources) navModeResourcesText.textContent = t.navModeResources;
+    if (resultResourcesBtn && t.resultResourcesBtn) resultResourcesBtn.textContent = t.resultResourcesBtn;
+    if (typeof updateResourcesStaticLabels === "function") updateResourcesStaticLabels(t);
+    if (activeNavTab === "resources" && typeof renderResourcesView === "function") renderResourcesView();
     if (studyCatVocabText) studyCatVocabText.textContent = t.studyCatVocab;
     if (studyCatGrammarText) studyCatGrammarText.textContent = t.studyCatGrammar;
     if (studyCatListeningText && t.studyCatListening) studyCatListeningText.textContent = t.studyCatListening;
@@ -1737,10 +1883,37 @@ document.addEventListener("DOMContentLoaded", () => {
     initVoices();
   }
 
+  function syncArchStore(overrides = {}) {
+    if (typeof window === "undefined" || !window.hskStore) return;
+    const store = window.hskStore;
+    if (overrides.subject !== undefined) {
+      store.dispatch({ type: "SET_SUBJECT", payload: overrides.subject });
+    }
+    if (overrides.level !== undefined) {
+      store.dispatch({ type: "SET_LEVEL", payload: { subject: overrides.subject || currentLanguage, level: overrides.level } });
+    }
+    if (overrides.uiLang !== undefined) {
+      store.dispatch({ type: "SET_UI_LANG", payload: overrides.uiLang });
+    }
+    if (overrides.navMode !== undefined) {
+      store.dispatch({ type: "SET_NAV_MODE", payload: overrides.navMode });
+    }
+    if (overrides.quizConfig) {
+      store.dispatch({ type: "SET_QUIZ_CONFIG", payload: overrides.quizConfig });
+    }
+    if (overrides.srsSummary) {
+      store.dispatch({ type: "SET_SRS_SUMMARY", payload: overrides.srsSummary });
+    }
+    if (overrides.timer) {
+      store.dispatch({ type: "SET_TIMER", payload: overrides.timer });
+    }
+  }
+
   function setUiLanguage(uiLang) {
     currentUiLang = uiLang;
     localStorage.setItem("preferred_ui_lang", uiLang);
     applyUiLanguage(uiLang);
+    syncArchStore({ uiLang: currentUiLang });
   }
 
   // 1. JSON 분리 아키텍처: 런타임 JSON 핫로드 및 ID 기준 자동 병합(Upsert) 엔진
@@ -2107,6 +2280,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (srsMasteredCount) srsMasteredCount.textContent = mastered;
     if (srsReviewCount) srsReviewCount.textContent = review;
     if (srsNewCount) srsNewCount.textContent = remaining;
+    syncArchStore({ srsSummary: { mastered, review, newCount: remaining } });
   }
 
   function resetCurrentLangProgress() {
@@ -2272,9 +2446,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     applyUiLanguage(currentUiLang);
     updateSrsDashboard();
+    syncArchStore({ subject: "jlpt", level: lv });
 
     if (activeNavTab === "study") {
       loadStudyItems();
+    } else if (activeNavTab === "resources") {
+      renderResourcesView();
     } else if ((quizView && quizView.classList.contains("active")) || (resultView && resultView.classList.contains("active"))) {
       showView("setup");
     }
@@ -2316,9 +2493,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     applyUiLanguage(currentUiLang);
     updateSrsDashboard();
+    syncArchStore({ subject: "jlpt", level: lv });
 
     if (activeNavTab === "study") {
       loadStudyItems();
+    } else if (activeNavTab === "resources") {
+      renderResourcesView();
     } else if ((quizView && quizView.classList.contains("active")) || (resultView && resultView.classList.contains("active"))) {
       showView("setup");
     }
@@ -2365,8 +2545,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     applyUiLanguage(currentUiLang);
     updateSrsDashboard();
+    syncArchStore({
+      subject: lang,
+      level: lang === "jlpt" ? currentJlptLevel : (lang === "hsk" ? currentHskLevel : "ielts")
+    });
     if (activeNavTab === "study") {
       showView("study");
+    } else if (activeNavTab === "resources") {
+      activeResourceCategory = "all";
+      resourceSearchQuery = "";
+      if (resourcesSearchInput) resourcesSearchInput.value = "";
+      showView("resources");
     } else {
       showView("setup");
     }
@@ -3930,6 +4119,14 @@ document.addEventListener("DOMContentLoaded", () => {
     questionTimeLimit = getQuestionTimeLimit(diff);
     questionRemainingSeconds = questionTimeLimit;
     questionTimerExpired = false;
+    syncArchStore({
+      timer: {
+        limit: questionTimeLimit,
+        remaining: questionRemainingSeconds,
+        expired: false,
+        mode: (q && q.type) || currentMode
+      }
+    });
 
     if (timerHintBox) timerHintBox.classList.add("hidden");
     if (timerHintContent) timerHintContent.innerHTML = "";
@@ -3997,6 +4194,7 @@ document.addEventListener("DOMContentLoaded", () => {
     quizView.classList.remove("active");
     resultView.classList.remove("active");
     if (studyView) studyView.classList.remove("active");
+    if (resourcesView) resourcesView.classList.remove("active");
 
     if (viewId === "setup") {
       activeNavTab = "quiz";
@@ -4020,18 +4218,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (studyView) studyView.classList.add("active");
       loadStudyItems();
     }
+    if (viewId === "resources") {
+      activeNavTab = "resources";
+      updateNavTabsUI();
+      if (resourcesView) resourcesView.classList.add("active");
+      renderResourcesView();
+    }
+    syncArchStore({ navMode: activeNavTab });
   }
 
   function updateNavTabsUI() {
-    if (navModeStudy && navModeQuiz) {
-      if (activeNavTab === "study") {
-        navModeStudy.classList.add("active");
-        navModeQuiz.classList.remove("active");
-      } else {
-        navModeQuiz.classList.add("active");
-        navModeStudy.classList.remove("active");
-      }
-    }
+    if (navModeStudy) navModeStudy.classList.toggle("active", activeNavTab === "study");
+    if (navModeQuiz) navModeQuiz.classList.toggle("active", activeNavTab === "quiz");
+    if (navModeResources) navModeResources.classList.toggle("active", activeNavTab === "resources");
   }
 
   // ==========================================
@@ -4351,6 +4550,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function startQuiz() {
+    syncArchStore({
+      quizConfig: {
+        quizMode: currentMode,
+        difficulty: currentDifficulty,
+        questionCount
+      }
+    });
     questions = buildQuestions(currentLanguage, currentMode, questionCount, currentDifficulty);
     if (!questions || questions.length === 0) {
       const t = I18N[currentUiLang] || I18N.ko;
@@ -5968,7 +6174,557 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 공부 모드 이벤트 리스너 바인딩
+  // ==========================================
+  // 추천 유튜브 강의 & 학습 자료 (Curated YouTube Hub)
+  // ==========================================
+  const CURATED_HSK5_YOUTUBE = [
+    // 1) HSK 3.0 개편 분석 & 실전 모의고사 (11)
+    {
+      cat: "hsk30", type: "video", id: "syMRqtovb6g", hsk30: true,
+      title: "HSK 3.0 완벽 분석! - HSK 준비생이라면 꼭 보세요!",
+      channel: "다락원 중국어", duration: "19:00", stat: "2026-07",
+      tip: "HSK 3.0 급수별 변경점·어휘·출제 구조 전체 개요를 19분 만에 압축 파악"
+    },
+    {
+      cat: "hsk30", type: "video", id: "Lis6OuEJjr0", hsk30: true,
+      title: "HSK 3.0 5급 시험 총평 (26년 9월 시험 유형 및 난이도 분석)",
+      channel: "해커스중국어 · 오민경", duration: "22:17", stat: "2026-09",
+      tip: "실제 HSK 3.0 5급 시험 체감 난이도와 영역별 공략 포인트를 짚어주는 최신 총평"
+    },
+    {
+      cat: "hsk30", type: "video", id: "z0KxLeOxk4I", hsk30: true,
+      title: "HSK 개편 5급 3.0ver 소개 · 변화 유형 & 참고 포인트",
+      channel: "강현주 전문 중국어", duration: "29:31", stat: "개편가이드",
+      tip: "기존 2.0 대비 3.0 5급의 핵심 변화 지점과 학습 방향 재설계 가이드"
+    },
+    {
+      cat: "hsk30", type: "video", id: "25ZuDpY995c", hsk30: true,
+      title: "[HSK 3.0 5급 모의고사] 강의 맛보기",
+      channel: "다락원 중국어", duration: "11:12", stat: "2026-11",
+      tip: "HSK 3.0 5급 공식 개편 유형에 맞춘 실전 모의고사 문제 풀이 미리보기"
+    },
+    {
+      cat: "hsk30", type: "video", id: "dsMnVlUfya8", hsk30: true,
+      title: "[HSK 3.0] 2026년 12월 개정 HSK 5급 듣기 모의고사 (스크립트+병음+번역)",
+      channel: "효명쌤 중국어", duration: "55:14", stat: "2026-11",
+      tip: "3.0 개정 듣기 35문항 실전 모의고사 + 전체 스크립트·병음·한국어 번역 제공"
+    },
+    {
+      cat: "hsk30", type: "video", id: "o5K9ctQG4Kg", hsk30: true,
+      title: "신 HSK 3.0 5급 독해 완전 정복! (35분 배분 + 빈칸·순서배열·36~70번)",
+      channel: "효명쌤 중국어", duration: "52:37", stat: "신유형",
+      tip: "3.0 독해 신유형 '문단 순서배열'과 35분 실전 시간 배분 전략 총정리"
+    },
+    {
+      cat: "hsk30", type: "video", id: "lro-qhK2F8Y", hsk30: true,
+      title: "HSK 5급 독해 35문제 실전 연습 (New HSK 3.0 문단 순서배열 포함)",
+      channel: "알사부", duration: "48:33", stat: "35문항",
+      tip: "HSK 3.0 독해 전 문항(35문항)을 실전 속도로 풀어보며 신유형 감각 익히기"
+    },
+    {
+      cat: "hsk30", type: "video", id: "6__Y4n08bqI", hsk30: true,
+      title: "신 HSK 3.0 5급 쓰기 완전 정복! (40분 배분 + 만능 템플릿 71~72번)",
+      channel: "효명쌤 중국어", duration: "49:44", stat: "2026-12",
+      tip: "개편 쓰기 71번(4컷 그림 100자)·72번(주제 작문 200자) 만능 템플릿 & 모범답안"
+    },
+    {
+      cat: "hsk30", type: "video", id: "ozzPfLJJDUg", hsk30: true,
+      title: "HSK 5급 쓰기: 200자 에세이 만능 템플릿 (New HSK 3.0 Q71·Q72)",
+      channel: "알사부", duration: "13:57", stat: "핵심요약",
+      tip: "짧은 시간에 3.0 200자 주제 작문 뼈대를 잡는 핵심 구조 템플릿"
+    },
+    {
+      cat: "hsk30", type: "video", id: "ZYPlGGmLVGE", hsk30: true,
+      title: "New HSK 5 | 3.0 | 样卷 | Full Official Sample Exam (2026–2027)",
+      channel: "MyChineseTeacherAmy", duration: "1:52:03", stat: "공식샘플",
+      tip: "HSK 3.0 5급 공식 샘플 시험지(样卷) 전 영역 110분 실전 풀 테스트"
+    },
+    {
+      cat: "hsk30", type: "video", id: "8P7fWf2t1BU", hsk30: true,
+      title: "NEW HSK 5 | 3.0 | Full Mock Exam 04 (정답 해설 포함)",
+      channel: "MyChineseTeacherAmy", duration: "1:51:14", stat: "2026-12",
+      tip: "주말 2시간 실전 점검용 HSK 3.0 5급 풀 모의고사 4회차 + 정답 키"
+    },
+
+    // 2) 단어 / 어휘 반복 암기 (9)
+    {
+      cat: "vocab", type: "video", id: "Xp1xStr2yKg", hsk30: true,
+      title: "HSK 5급 1600단어 하나로 끝 | 실제 시험 속도 듣기·따라 말하기 2621문장 (新HSK 3.0)",
+      channel: "汉语达人김성협", duration: "8:16:11", stat: "2026-11",
+      tip: "신 HSK 3.0 5급 어휘 1,600개와 2,621개 실전 문장을 시험 속도로 올인원 청취"
+    },
+    {
+      cat: "vocab", type: "video", id: "NoIuZnXNZ14", hsk30: true,
+      title: "(몰아보기 12칸) HSK 3.0 5급 1,600개 한 번에 끝내기",
+      channel: "쭈니쭈오 zoo2zoo5", duration: "1:58:56", stat: "2026-10",
+      tip: "HSK 3.0 5급 어휘를 2시간 몰아보기로 빠르게 1회독 회전시키는 반복 영상"
+    },
+    {
+      cat: "vocab", type: "playlist", id: "PLb-B5Gu5zKqA", hsk30: true,
+      title: "HSK 3.0 합격서 단어장 5급 (전 20편 재생목록)",
+      channel: "시사북스", duration: "20편", stat: "재생목록",
+      tip: "출판사 HSK 3.0 5급 합격서 기준 Day별 체계적 단어 음원 재생목록"
+    },
+    {
+      cat: "vocab", type: "playlist", id: "PLWGB5wd_WU98", hsk30: true,
+      title: "[HSK 3.0 최신 개정판 반영] HSK 5급 필수 단어장 (14편)",
+      channel: "HSK_time", duration: "14편", stat: "재생목록",
+      tip: "HSK 3.0 신규 반영 어휘를 파트별로 나누어 틈틈이 듣기 좋은 단어장 시리즈"
+    },
+    {
+      cat: "vocab", type: "video", id: "kwIrDl_VVTo", popular: true,
+      title: "시험 전 꼭 외워야 할 HSK5급 빈출 단어·예문 2시간 반복재생",
+      channel: "해커스중국어", duration: "1:45:21", stat: "35.4만 회",
+      tip: "출퇴근·수면 전 틀어놓기 최강자! 빈출 핵심 어휘와 실전 예문 2시간 루프"
+    },
+    {
+      cat: "vocab", type: "video", id: "-F01jy855uE", popular: true,
+      title: "HSK5급 단어 1300개 & 예문 1470개 · 아나운서 발음 완전정복",
+      channel: "찐화쌤 중국어", duration: "10:55:03", stat: "17.1만 회",
+      tip: "또렷한 아나운서 표준 발음으로 5급 핵심 단어 1,300개와 예문 1,470개 완전 청취"
+    },
+    {
+      cat: "vocab", type: "video", id: "LZiq-SkA6wY",
+      title: "성룡쌤이 정리한 HSK5급 빈출핵심 단어장 2시간 반복",
+      channel: "중국어 비법만 알려주는 성룡쌤", duration: "2:04:56", stat: "3.9만 회",
+      tip: "시험 직전 단기 벼락치기용 초빈출 핵심 어휘 2시간 집중 반복"
+    },
+    {
+      cat: "vocab", type: "playlist", id: "PLYWnnJget3HzoHt0nW2B26NpaAa32yw3G",
+      title: "리우HSK 5급 빈출 필수어휘 강의 (101편)",
+      channel: "리우HSK_liuhsk", duration: "101편", stat: "재생목록",
+      tip: "단어별 품사·유의어 차이·고정 짝꿍(搭配)까지 꼼꼼하게 짚어주는 어휘 정강"
+    },
+    {
+      cat: "vocab", type: "playlist", id: "PLgBWZwJaq0XaZ0c8GssPy1aoIT_f1bKvd",
+      title: "[HSK 5급] 저절로 외워지는 중국어 단어 (45편)",
+      channel: "남미숙TV", duration: "45편", stat: "재생목록",
+      tip: "베스트셀러 저자 직강 스타일로 연상·예문과 함께 자연스럽게 암기"
+    },
+
+    // 3) 듣기 (4)
+    {
+      cat: "listening", type: "video", id: "KrOOxrL5iUg", popular: true,
+      title: "HSK5급 듣기 기출 문제 총정리 90분 연속 듣기 연습",
+      channel: "남미숙TV", duration: "1:27:35", stat: "17.7만 회",
+      tip: "실제 기출 음원 속도에 귀를 트이게 해주는 90분 무중단 청해 집중 훈련"
+    },
+    {
+      cat: "listening", type: "video", id: "hUgPfUR9PkA",
+      title: "HSK 듣기비법 대공개! 귀가 뻥 뚫리는 리우샘의 듣기비법",
+      channel: "리우HSK_liuhsk", duration: "14:58", stat: "1.8만 회",
+      tip: "들리는 키워드 매칭·함정 보기 소거 등 점수 직결 실전 청해 스킬 압축"
+    },
+    {
+      cat: "listening", type: "video", id: "30Ugisoc_Xw",
+      title: "HSK5급 긴 대화 듣기 기출 문제 실전 연습",
+      channel: "남미숙TV", duration: "11:58", stat: "1.3만 회",
+      tip: "3.0에서도 비중이 커진 긴 대화문 핵심 단서 포착 연습"
+    },
+    {
+      cat: "listening", type: "video", id: "auTQcgE-7W0",
+      title: "1시간으로 5급 듣기 완성 | 기출문제 실전 청해 훈련 (1)",
+      channel: "효명쌤 중국어", duration: "1:00:35", stat: "1.2만 회",
+      tip: "실전 문제 풀이와 스크립트 확인을 1시간 단위로 끝내는 듣기 집중 트레이닝"
+    },
+
+    // 4) 독해 & 어법 (5)
+    {
+      cat: "reading", type: "playlist", id: "PLuhKVbhT8tZsBQZZdg5JEYjrivdt4Nnls",
+      title: "[해커스중국어] 김동한 선생님의 HSK5급 정복 (74편)",
+      channel: "해커스중국어 · 김동한", duration: "74편", stat: "재생목록",
+      tip: "듣기·독해·쓰기 전 영역을 아우르는 해커스 대표 강사의 74편 핵심 특강 모음"
+    },
+    {
+      cat: "reading", type: "playlist", id: "PLLTrwFziHm85Omtq-xw6lzJyEeqVTcy5a",
+      title: "(3rd Edition) HSK 5급 한권으로 끝내기 유형 예제 풀이 (48편)",
+      channel: "다락원 출판사", duration: "48편", stat: "재생목록",
+      tip: "대표 기본서 유형별 예제를 무료로 해설해 주는 체계적 입문·정리 재생목록"
+    },
+    {
+      cat: "reading", type: "video", id: "ZHvyzK-ecZ4",
+      title: "HSK5급 독해 1부분: 내용 몰라도 풀 수 있는 꿀Tip!",
+      channel: "중국어 비법만 알려주는 성룡쌤", duration: "4:05", stat: "1.8만 회",
+      tip: "품사 자리와 고정 호응(搭配)만으로 독해 빈칸 풀이 시간을 절반으로 단축"
+    },
+    {
+      cat: "reading", type: "video", id: "bBM--mDp6aw",
+      title: "[HSK5급] 독해 중요 어휘 25개 & 외워도 헷갈리는 유의어 구분",
+      channel: "강현주 전문 중국어", duration: "26:23", stat: "1.6만 회",
+      tip: "독해 오답률 1위인 헷갈리는 5급 유의어·접속사 뉘앙스 정밀 비교"
+    },
+    {
+      cat: "reading", type: "video", id: "O0sTrqg2xHA",
+      title: "고단백 HSK 5급 독해 11강: 답이 모두 다를 때 함정 피하기",
+      channel: "시원스쿨 중국어 · 유지선", duration: "29:08", stat: "실전스킬",
+      tip: "장문 독해에서 지문 키워드 함정에 빠지지 않고 정답 근거를 찾는 요령"
+    },
+
+    // 5) 쓰기 & 템플릿 (4)
+    {
+      cat: "writing", type: "video", id: "enL2z0b4wv4", popular: true,
+      title: "HSK5급 쓰기 만능 공식! 이것만 외우고 시험장 가자 (업무/건강/운동/환경)",
+      channel: "중국어 비법만 알려주는 성룡쌤", duration: "19:40", stat: "10.6만 회",
+      tip: "주제별 만능 문장 틀 총정리 — HSK 3.0 72번 200자 주제 작문 뼈대로도 강력 추천"
+    },
+    {
+      cat: "writing", type: "video", id: "JSEjYvqjBjs",
+      title: "단 5문장만 쓰면 되는 HSK5급 쓰기 만능 템플릿 고득점 전략",
+      channel: "해커스중국어 · 김동한", duration: "14:29", stat: "2.0만 회",
+      tip: "막막한 작문을 5문장 기승전결 프레임으로 구조화해 감점 없이 완성하는 비법"
+    },
+    {
+      cat: "writing", type: "video", id: "p5d54yI9laA",
+      title: "HSK5급 쓰기 1부분 200문장 1시간 몰아보기 (어순·문장구조 훈련)",
+      channel: "천하제일중국어", duration: "1:04:04", stat: "어순체력",
+      tip: "중국어 정확한 어순 감각(把/被/보어)을 200문장 속독으로 체화하는 작문 기초 훈련"
+    },
+    {
+      cat: "writing", type: "playlist", id: "PLYWnnJget3HywxpfWlw6Kwyq1BkbmcrnB",
+      title: "HSK5급 쓰기1부분 어법 총정리 (48편)",
+      channel: "리우HSK_liuhsk", duration: "48편", stat: "재생목록",
+      tip: "특수구문(把/被자문·존현문·겸어문) 문장 구조를 완벽히 다지는 어법 재생목록"
+    },
+
+    // 6) HSKK 말하기 (2)
+    {
+      cat: "hskk", type: "video", id: "fMhlF0ynA_M", hsk30: true,
+      title: "12시간 안에 끝내는 HSKK 고급 14강: 제3부분 가치관·견해 말하기",
+      channel: "시원스쿨 중국어 · 쉬엔", duration: "36:26", stat: "HSKK고급",
+      tip: "HSK 3.0 5급 연계 HSKK 고급 핵심인 논리적 견해 전개 답변 템플릿"
+    },
+    {
+      cat: "hskk", type: "video", id: "sAnCglvEtqE",
+      title: "[HSKK 인강] 3부분 (1) 소개 문제 | 따라만 하면 통과하는 HSKK",
+      channel: "중국어 비법만 알려주는 성룡쌤", duration: "8:03", stat: "말하기공식",
+      tip: "말하기 시험에서 당황하지 않고 즉석에서 문장을 이어가는 만능 도입 공식"
+    },
+
+    // 7) 원어민 · 글로벌 고품질 채널 (7)
+    {
+      cat: "global", type: "video", id: "Nby-Vl7ghm8", popular: true,
+      title: "HSK 5 Complete 1300 Vocabulary Words & Sentence Examples — Part 1/2",
+      channel: "Mandarin Corner", duration: "3:45:22", stat: "48.1만 회",
+      tip: "전 세계 학습자 추천 1위! 타임스탬프·자연스러운 실전 예문·원어민 발음 완성본"
+    },
+    {
+      cat: "global", type: "video", id: "LCHQFCdTgaw", popular: true,
+      title: "HSK 5 Complete 1300 Vocabulary Words & Sentence Examples — Part 2/2",
+      channel: "Mandarin Corner", duration: "4:15:13", stat: "22.3만 회",
+      tip: "Mandarin Corner HSK 5 전체 1,300단어·예문 코스 후반부 풀버전"
+    },
+    {
+      cat: "global", type: "video", id: "Tz7YLJ_gsuk", popular: true,
+      title: "Complete Course:【HSK5听力与词汇精讲】Master Listening & Vocab (8강)",
+      channel: "每日中文课 Free To Learn Chinese", duration: "1:11:35", stat: "41.9만 회",
+      tip: "100% 중국어 몰입형 듣기+어휘 정강 — 실전 청해 감각을 한 단계 끌어올림"
+    },
+    {
+      cat: "global", type: "playlist", id: "PLST4zr8ls88o", hsk30: true,
+      title: "HSK 5 Chinese Reading Practice | HSK 3.0 (100편 재생목록)",
+      channel: "Read Pindu", duration: "100편", stat: "재생목록",
+      tip: "HSK 3.0 5급 어휘 기반 짧은 지문 100편 — 매일 2~3편 다독·청해 루틴에 최적"
+    },
+    {
+      cat: "global", type: "playlist", id: "PLd1XitAtZUYc", hsk30: true,
+      title: "HSK 5 (HSK 3.0) Complete Vocabulary Training & Shadowing | 90-Day",
+      channel: "Teacher ZhangCong", duration: "10편", stat: "재생목록",
+      tip: "HSK 3.0 5급 어휘를 원어민 속도로 따라 말하는 쉐도잉 전용 트레이닝"
+    },
+    {
+      cat: "global", type: "video", id: "TldVAK9FIvU", hsk30: true,
+      title: "New HSK 5 (3.0) Intermediate Vocab 심층 해설 라이브",
+      channel: "理查老师 Richard Chinese", duration: "16:57", stat: "3.0 어휘",
+      tip: "HSK 3.0 신규 어휘의 유의어 비교와 중국 현지 고정 배합(搭配) 정밀 해설"
+    },
+    {
+      cat: "global", type: "video", id: "LH9eGRBbqoo", popular: true,
+      title: "70 Must-Know Chinese Sentences: Naturally Understand Fast Chinese",
+      channel: "ShuoshuoChinese 说说中文", duration: "26:36", stat: "38.9만 회",
+      tip: "빠른 원어민 구어체·연음 속도에 적응하기 위한 중상급 필수 청해 70문장"
+    }
+  ];
+
+  function getSubjectShortcutResources(subject, level) {
+    if (subject === "ielts") {
+      return [
+        {
+          cat: "listening", type: "search",
+          url: "https://www.youtube.com/results?search_query=IELTS+Listening+Practice+Test+2026+with+answers",
+          title: "IELTS Listening 실전 모의고사 & 파트별 공략",
+          channel: "YouTube 큐레이션 검색", duration: "Listening", stat: "Band 7.0+",
+          tip: "영국/호주 발음 적응 및 Part 3·4 동의어 패러프레이징 집중 훈련"
+        },
+        {
+          cat: "reading", type: "search",
+          url: "https://www.youtube.com/results?search_query=IELTS+Reading+True+False+Not+Given+strategy+IELTS+Advantage",
+          title: "IELTS Reading T/F/NG · Matching Headings 전략",
+          channel: "YouTube 큐레이션 검색", duration: "Reading", stat: "Band 7.0+",
+          tip: "시간 부족을 해결하는 스키밍·스캐닝과 고난도 유형 핵심 풀이법"
+        },
+        {
+          cat: "writing", type: "search",
+          url: "https://www.youtube.com/results?search_query=IELTS+Writing+Task+2+Band+8+essay+structure+IELTS+Liz",
+          title: "IELTS Writing Task 1 & Task 2 고득점 템플릿",
+          channel: "YouTube 큐레이션 검색", duration: "Writing", stat: "Band 7.5+",
+          tip: "에세이 논리 구조(Cohesion) 및 그래프 묘사 필수 표현 정리"
+        },
+        {
+          cat: "hskk", type: "search",
+          url: "https://www.youtube.com/results?search_query=IELTS+Speaking+Band+8+Mock+Test+Part+1+2+3",
+          title: "IELTS Speaking Part 1·2·3 Band 8+ 모범 답변",
+          channel: "YouTube 큐레이션 검색", duration: "Speaking", stat: "실전 인터뷰",
+          tip: "실제 시험관 인터뷰 흐름과 Cue Card 2분 답변 구성 연습"
+        },
+        {
+          cat: "vocab", type: "search",
+          url: "https://www.youtube.com/results?search_query=IELTS+Academic+Vocabulary+Band+8+collocations",
+          title: "IELTS Academic 필수 어휘 & Collocations 반복",
+          channel: "YouTube 큐레이션 검색", duration: "Vocabulary", stat: "필수어휘",
+          tip: "고득점 동의어 치환(Paraphrasing)과 아카데믹 핵심 연어 집중 암기"
+        }
+      ];
+    }
+    const lv = String(level || "N2").toUpperCase();
+    return [
+      {
+        cat: "vocab", type: "search",
+        url: `https://www.youtube.com/results?search_query=JLPT+${encodeURIComponent(lv)}+%ED%95%84%EC%88%98+%EB%8B%A8%EC%96%B4+%EB%B0%98%EB%B3%B5+%EB%93%A3%EA%B8%B0`,
+        title: `JLPT ${lv} 필수 단어 · 한자 반복 듣기`,
+        channel: "YouTube 큐레이션 검색", duration: lv, stat: "문자·어휘",
+        tip: `출퇴근·이동 중 JLPT ${lv} 핵심 한자 음독/훈독 및 빈출 어휘 귀로 익히기`
+      },
+      {
+        cat: "reading", type: "search",
+        url: `https://www.youtube.com/results?search_query=JLPT+${encodeURIComponent(lv)}+%EB%AC%B8%EB%B2%95+%EC%B4%9D%EC%A0%95%EB%A6%AC`,
+        title: `JLPT ${lv} 핵심 문법 총정리 & 유사 문형 비교`,
+        channel: "YouTube 큐레이션 검색", duration: lv, stat: "문법·독해",
+        tip: `${lv} 필수 문형 접속 형태와 헷갈리는 경어·뉘앙스 비교 특강`
+      },
+      {
+        cat: "listening", type: "search",
+        url: `https://www.youtube.com/results?search_query=JLPT+${encodeURIComponent(lv)}+%EC%B2%AD%ED%95%B4+%EB%AA%A8%EC%9D%98%EA%B3%A0%EC%82%AC+%EA%B8%B0%EC%B6%9C`,
+        title: `JLPT ${lv} 청해 실전 모의고사 & 스크립트 해설`,
+        channel: "YouTube 큐레이션 검색", duration: lv, stat: "청해",
+        tip: "과제 이해·포인트 이해·즉시 응답 파트별 실전 청해 트레이닝"
+      },
+      {
+        cat: "global", type: "search",
+        url: `https://www.youtube.com/results?search_query=JLPT+${encodeURIComponent(lv)}+Japanese+listening+shadowing+native`,
+        title: `JLPT ${lv} 일본어 원어민 쉐도잉 & 자연스러운 회화`,
+        channel: "YouTube 큐레이션 검색", duration: lv, stat: "원어민",
+        tip: "실제 원어민 속도 발음과 억양에 익숙해지는 쉐도잉 연습"
+      }
+    ];
+  }
+
+  function escapeResHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function updateResourcesStaticLabels(t) {
+    if (!t) return;
+    const catMap = {
+      "res-cat-all": t.resCatAll,
+      "res-cat-hsk30": t.resCatHsk30,
+      "res-cat-vocab": t.resCatVocab,
+      "res-cat-listening": t.resCatListening,
+      "res-cat-reading": t.resCatReading,
+      "res-cat-writing": t.resCatWriting,
+      "res-cat-hskk": t.resCatHskk,
+      "res-cat-global": t.resCatGlobal
+    };
+    Object.keys(catMap).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && catMap[id]) el.textContent = catMap[id];
+    });
+    if (resourcesSearchInput && t.resSearchPlaceholder) {
+      resourcesSearchInput.placeholder = t.resSearchPlaceholder;
+    }
+    if (resourcesHsk30BannerText && t.resHsk30Banner) {
+      resourcesHsk30BannerText.textContent = t.resHsk30Banner;
+    }
+    if (resourcesEmptyText && t.resEmptyText) {
+      resourcesEmptyText.textContent = t.resEmptyText;
+    }
+    if (resourcesRoutineTitle && t.resRoutineTitle) {
+      resourcesRoutineTitle.textContent = t.resRoutineTitle;
+    }
+    if (resourcesRoutineSubtitle && t.resRoutineSubtitle) {
+      resourcesRoutineSubtitle.textContent = t.resRoutineSubtitle;
+    }
+    if (resourcesBridgeTitle && t.resBridgeTitle) {
+      resourcesBridgeTitle.textContent = t.resBridgeTitle;
+    }
+    if (resourcesBridgeDesc && t.resBridgeDesc) {
+      resourcesBridgeDesc.textContent = t.resBridgeDesc;
+    }
+    if (resourcesGoStudyBtn && t.resGoStudyBtn) {
+      resourcesGoStudyBtn.textContent = t.resGoStudyBtn;
+    }
+    if (resourcesGoQuizBtn && t.resGoQuizBtn) {
+      resourcesGoQuizBtn.textContent = t.resGoQuizBtn;
+    }
+  }
+
+  function renderResourcesView() {
+    if (!resourcesGrid) return;
+    const t = I18N[currentUiLang] || I18N.ko;
+    updateResourcesStaticLabels(t);
+
+    const isHsk = currentLanguage === "hsk";
+    const lvText = isHsk
+      ? (currentUiLang === "en"
+        ? `Level ${currentHskLevel}`
+        : (currentUiLang === "zh"
+          ? `${currentHskLevel}级`
+          : (currentUiLang === "ja" ? `${currentHskLevel}級` : `${currentHskLevel}급`)))
+      : currentJlptLevel;
+
+    if (resourcesHeroTitle) {
+      if (isHsk) {
+        resourcesHeroTitle.textContent = (t.resHeroTitleHsk || "🎬 HSK {lv} 추천 유튜브 강의").replace("{lv}", lvText);
+      } else if (currentLanguage === "ielts") {
+        resourcesHeroTitle.textContent = t.resHeroTitleIelts || "🎬 IELTS 추천 유튜브 강의";
+      } else {
+        resourcesHeroTitle.textContent = (t.resHeroTitleJlpt || "🎬 JLPT {lv} 추천 유튜브 강의").replace("{lv}", currentJlptLevel);
+      }
+    }
+    if (resourcesHeroDesc) {
+      if (isHsk) {
+        resourcesHeroDesc.textContent = t.resHeroDescHsk || "";
+      } else if (currentLanguage === "ielts") {
+        resourcesHeroDesc.textContent = t.resHeroDescIelts || "";
+      } else {
+        resourcesHeroDesc.textContent = (t.resHeroDescJlpt || "").replace("{lv}", currentJlptLevel);
+      }
+    }
+
+    if (resourcesHsk30Banner) {
+      resourcesHsk30Banner.style.display = isHsk ? "flex" : "none";
+    }
+    if (resourcesRoutineCard) {
+      resourcesRoutineCard.style.display = isHsk ? "block" : "none";
+    }
+    const resCatHsk30Btn = document.getElementById("res-cat-hsk30");
+    if (resCatHsk30Btn) {
+      resCatHsk30Btn.style.display = isHsk ? "inline-flex" : "none";
+    }
+    if (!isHsk && activeResourceCategory === "hsk30") {
+      activeResourceCategory = "all";
+    }
+
+    const baseList = isHsk
+      ? CURATED_HSK5_YOUTUBE
+      : getSubjectShortcutResources(currentLanguage, currentJlptLevel);
+
+    const q = (resourceSearchQuery || "").trim().toLowerCase();
+    const filtered = baseList.filter((item) => {
+      const catOk = activeResourceCategory === "all" || item.cat === activeResourceCategory;
+      if (!catOk) return false;
+      if (!q) return true;
+      const haystack = `${item.title} ${item.channel} ${item.tip} ${item.stat || ""} ${item.hsk30 ? "hsk 3.0" : ""}`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (resourcesCountBadge) {
+      const tpl = t.resCountLabel || "총 {n}개 자료";
+      resourcesCountBadge.textContent = tpl.replace("{n}", String(filtered.length));
+    }
+
+    if (resourcesCatBtns && resourcesCatBtns.length) {
+      resourcesCatBtns.forEach((btn) => {
+        const c = btn.getAttribute("data-res-cat");
+        btn.classList.toggle("active", c === activeResourceCategory);
+      });
+    }
+
+    if (filtered.length === 0) {
+      resourcesGrid.innerHTML = "";
+      if (resourcesEmpty) resourcesEmpty.classList.remove("hidden");
+      return;
+    }
+
+    if (resourcesEmpty) resourcesEmpty.classList.add("hidden");
+
+    const watchLabel = t.resWatchBtn || "▶ YouTube에서 보기 ↗";
+    const playlistLabel = t.resPlaylistBtn || "📑 재생목록 전체 보기 ↗";
+    const searchLabel = t.resSearchBtn || "🔍 YouTube에서 바로 검색 ↗";
+
+    const cardsHtml = filtered.map((item) => {
+      const href = item.url || (item.type === "playlist"
+        ? `https://www.youtube.com/playlist?list=${item.id}`
+        : `https://www.youtube.com/watch?v=${item.id}`);
+
+      const badges = [];
+      if (item.hsk30) badges.push('<span class="resource-badge is-hsk30">HSK 3.0</span>');
+      if (item.type === "playlist") badges.push('<span class="resource-badge is-playlist-tag">PLAYLIST</span>');
+      if (item.popular) badges.push('<span class="resource-badge is-popular">★ 인기</span>');
+      const badgesHtml = badges.length ? `<div class="resource-top-badges">${badges.join("")}</div>` : "";
+
+      let thumbInner = "";
+      let thumbCls = "resource-thumb";
+      if (item.type === "video") {
+        const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/mqdefault.jpg`;
+        thumbInner = `
+          <img src="${thumbUrl}" alt="${escapeResHtml(item.title)}" loading="lazy" onerror="this.style.display='none'">
+          <div class="resource-play-overlay"><span class="resource-play-btn">▶</span></div>
+        `;
+      } else if (item.type === "playlist") {
+        thumbCls += " is-playlist";
+        thumbInner = `
+          <span class="resource-cover-icon">📑</span>
+          <span class="resource-cover-label">YouTube Playlist · ${escapeResHtml(item.duration)}</span>
+        `;
+      } else {
+        thumbCls += " is-search";
+        thumbInner = `
+          <span class="resource-cover-icon">🔍</span>
+          <span class="resource-cover-label">YouTube · ${escapeResHtml(item.duration)}</span>
+        `;
+      }
+
+      const ctaLabel = item.type === "playlist"
+        ? playlistLabel
+        : (item.type === "search" ? searchLabel : watchLabel);
+
+      return `
+        <a class="resource-card" href="${escapeResHtml(href)}" target="_blank" rel="noopener noreferrer">
+          <div class="${thumbCls}">
+            ${thumbInner}
+            ${badgesHtml}
+            <span class="resource-duration-pill">${escapeResHtml(item.duration)}</span>
+          </div>
+          <div class="resource-body">
+            <div class="resource-meta-row">
+              <span class="resource-channel">${escapeResHtml(item.channel)}</span>
+              <span class="resource-stat">${escapeResHtml(item.stat || "")}</span>
+            </div>
+            <div class="resource-title">${escapeResHtml(item.title)}</div>
+            <div class="resource-tip">${escapeResHtml(item.tip)}</div>
+            <div class="resource-footer">
+              <span>${escapeResHtml(ctaLabel)}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }).join("");
+
+    resourcesGrid.innerHTML = cardsHtml;
+  }
+
+  function openResourcesForCategory(cat) {
+    activeResourceCategory = cat || "all";
+    resourceSearchQuery = "";
+    if (resourcesSearchInput) resourcesSearchInput.value = "";
+    showView("resources");
+  }
+
+  // 공부 모드 · 퀴즈 모드 · 추천 강의 탭 이벤트 리스너 바인딩
   if (navModeStudy) {
     navModeStudy.addEventListener("click", () => {
       showView("study");
@@ -5978,6 +6734,57 @@ document.addEventListener("DOMContentLoaded", () => {
   if (navModeQuiz) {
     navModeQuiz.addEventListener("click", () => {
       showView("setup");
+    });
+  }
+
+  if (navModeResources) {
+    navModeResources.addEventListener("click", () => {
+      showView("resources");
+    });
+  }
+
+  if (resourcesCatBtns && resourcesCatBtns.length) {
+    resourcesCatBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeResourceCategory = btn.getAttribute("data-res-cat") || "all";
+        renderResourcesView();
+      });
+    });
+  }
+
+  if (resourcesSearchInput) {
+    resourcesSearchInput.addEventListener("input", (e) => {
+      resourceSearchQuery = (e && e.target && e.target.value) ? e.target.value : "";
+      renderResourcesView();
+    });
+  }
+
+  if (resourcesGoStudyBtn) {
+    resourcesGoStudyBtn.addEventListener("click", () => {
+      showView("study");
+    });
+  }
+
+  if (resourcesGoQuizBtn) {
+    resourcesGoQuizBtn.addEventListener("click", () => {
+      showView("setup");
+    });
+  }
+
+  if (resultResourcesBtn) {
+    resultResourcesBtn.addEventListener("click", () => {
+      const modeToCat = {
+        vocab: "vocab",
+        listening: "listening",
+        reading: "reading",
+        cloze: "reading",
+        grammar: "writing",
+        chengyu: "reading",
+        dictation: "hskk",
+        ox: "hsk30",
+        mixed: "hsk30"
+      };
+      openResourcesForCategory(modeToCat[currentMode] || "all");
     });
   }
 
@@ -6096,6 +6903,33 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       startQuiz();
     });
+  }
+
+  if (typeof window !== "undefined" && window.hskStore) {
+    if (window.HSKDomUI && typeof window.HSKDomUI.bindStoreToDom === "function") {
+      window.HSKDomUI.bindStoreToDom(window.hskStore, document);
+    }
+    syncArchStore({
+      subject: currentLanguage,
+      level: currentLanguage === "jlpt" ? currentJlptLevel : currentHskLevel,
+      uiLang: currentUiLang,
+      navMode: activeNavTab,
+      quizConfig: { quizMode: currentMode, difficulty: currentDifficulty, questionCount }
+    });
+    window.__HSK_ARCHITECTURE__ = {
+      store: window.hskStore,
+      api: window.HSKApiClient || null,
+      ui: window.HSKDomUI || null,
+      sync: syncArchStore
+    };
+    if (window.HSKApiClient && typeof window.HSKApiClient.checkHealth === "function") {
+      window.HSKApiClient.checkHealth().then((health) => {
+        const mode = (health && health.mode === "rest") ? "rest" : "static";
+        if (window.hskStore) {
+          window.hskStore.dispatch({ type: "SET_API_MODE", payload: mode });
+        }
+      }).catch(() => {});
+    }
   }
 
   // 초기화 실행
